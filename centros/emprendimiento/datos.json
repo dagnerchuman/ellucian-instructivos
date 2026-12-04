@@ -228,7 +228,8 @@
     },
     {
       "id": "U05",
-      "texto": "Nombres oficiales de los cursos, pesos de evaluación y nota aprobatoria. En TEST, SHAGCOM de los NRC 10007 y 10012 (202656) está vacío; el usuario pedirá el sílabo (C230)."
+      "texto": "Nombres oficiales de los cursos, pesos de evaluación y nota aprobatoria. En TEST, SHAGCOM de los NRC 10007 y 10012 (202656) está vacío; el usuario pedirá el sílabo (C230).",
+      "estado": "resuelta para Emprendimiento: fórmulas de Emprendimiento I a III de la hoja de producción 202721 (C242) y cargada en SHAGCOM del 10047 (C243)"
     },
     {
       "id": "U21",
@@ -3834,5 +3835,35 @@
         ]
       }
     }
-  ]
+  ],
+  "produccion_202721": {
+    "_leeme": "NRC base de producción para afiches y exposiciones. Hoja «NRC VERANO 202721 CENTROS EMPRESARIALES», 04/12/2026 (C258)",
+    "periodo": "202721",
+    "parte": {
+      "codigo": "P02",
+      "fechas": "03-FEB a 11-ABR-2027",
+      "semanas": 10,
+      "fuente": "Fechas de la parte en 202721 vistas en TEST (C238); las confirma cada jefatura (U58)"
+    },
+    "programa": "MMEMM01",
+    "departamento": "EMEM",
+    "nrcs": 15,
+    "nrc_base": {
+      "nrc": "1002",
+      "curso": "ESGE 00499",
+      "titulo": "Emprendimiento I",
+      "seccion": "E",
+      "lib_area": "MM01-01",
+      "horario": "Lun y Jue 15:30–17:30",
+      "aula": "SAUVIR / SALA-VIRT",
+      "ht": "4"
+    },
+    "formula": {
+      "escala": "VIG_11",
+      "componentes": "1_PC 15 · 2_PSS 10 · 3_PTS 10 · 4_FE 15 · 5_PY 50, sobre 20",
+      "aprobatoria": "55 (11 de 20)",
+      "shagcom": "SI"
+    },
+    "docente": "En la hoja por nombre, todavía sin su ID"
+  }
 }

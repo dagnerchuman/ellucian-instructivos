@@ -16,3 +16,6 @@ centros/**/*.delivery*.json
 
 # Caché local de la regeneración (PPTX leídos y memoria de cada página): no se sube
 herramientas/.cache/
+
+# Afiches por fase de la prueba de punta a punta: todavía no se suben (pedido del usuario, 04/12/2026)
+docs/afiches/FASE *

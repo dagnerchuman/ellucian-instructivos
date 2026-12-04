@@ -91,7 +91,14 @@ def render(name, body, css_extra, footer_title, out_pdf, meta_title, subject):
         f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>{html.escape(meta_title)}</title>'
         f'<style>{css}</style></head><body>{body}</body></html>')
     subprocess.run(['node', os.path.join(HERE, 'render.js'), html_path, pdf_path, footer_title], check=True)
-    import pymupdf
+    os.makedirs(os.path.dirname(os.path.abspath(out_pdf)), exist_ok=True)
+    try:
+        import pymupdf
+    except ImportError:   # sin pymupdf: el PDF sale igual; el autor ya va en el pie, falta en las propiedades
+        import shutil
+        shutil.copy(pdf_path, out_pdf)
+        print('Aviso: sin pymupdf no se ponen título ni autor en las propiedades del PDF (pip3 install pymupdf).')
+        return out_pdf
     d = pymupdf.open(pdf_path)
     d.set_metadata({'title': meta_title, 'author': AUTHOR, 'subject': subject, 'creator': AUTHOR,
                     'producer': d.metadata.get('producer', '')})
@@ -102,7 +109,15 @@ def render(name, body, css_extra, footer_title, out_pdf, meta_title, subject):
 
 def check_pdf(path, png_dir=None, dpi=80):
     """Control de calidad: páginas, fuentes de reemplazo (glifos que Inter no tiene) y PNG por página para revisar."""
-    import pymupdf
+    try:
+        import pymupdf
+    except ImportError:   # sin pymupdf: solo la imagen de la primera página, con sips de la Mac
+        if png_dir:
+            os.makedirs(png_dir, exist_ok=True)
+            subprocess.run(['sips', '-s', 'format', 'png', '-Z', str(dpi * 12), path, '--out',
+                            os.path.join(png_dir, 'pag_1.png')], capture_output=True)
+        print(f'{path}: revisión sin pymupdf (solo PNG de la primera página)')
+        return None, []
     d = pymupdf.open(path)
     problems = []
     for i, p in enumerate(d):

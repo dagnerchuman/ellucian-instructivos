@@ -29,6 +29,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node node_modules/playwright-core/cli.js 
 python3 -m venv venv && venv/bin/pip install pymupdf
 PLAYWRIGHT_BROWSERS_PATH=<carpeta>/browsers NODE_PATH=<carpeta>/node_modules <carpeta>/venv/bin/python generador.py
 ```
+En la Mac del usuario (04/12/2026) ya está `pymupdf` (instalado con `pip3 install --user`), pero no hay `playwright` global: se corre con `NODE_PATH=/Users/dagnerchumanlluen/Documents/USS/VideosAnuncios/clases-mac/node_modules` (tiene `playwright-core`) y, sin el Chromium de Playwright, el pie sale en Times. Si falta `pymupdf`, `render()` guarda el PDF sin título ni autor en sus propiedades.
+
 `render.js` acepta `playwright-core` y, si no hay Chromium, usa el Google Chrome instalado; pero con Chrome el **pie sale en Times** (no carga la fuente incrustada) y `check_pdf` lo marca: usa el Chromium de Playwright.
 
 ### Control de calidad (siempre, antes de entregar)

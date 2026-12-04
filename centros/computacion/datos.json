@@ -6034,5 +6034,36 @@
         ]
       }
     }
-  ]
+  ],
+  "produccion_202721": {
+    "_leeme": "NRC base de producción para afiches y exposiciones. Hoja «NRC VERANO 202721 CENTROS EMPRESARIALES», 04/12/2026 (C258)",
+    "periodo": "202721",
+    "parte": {
+      "codigo": "X02",
+      "fechas": "01-FEB a 27-MAR-2027",
+      "semanas": 8,
+      "fuente": "Fechas de la parte en 202721 vistas en TEST (C238); las confirma cada jefatura (U58)"
+    },
+    "programa": "CMEMC38",
+    "departamento": "EMCI",
+    "nrcs": 24,
+    "nrc_base": {
+      "nrc": "1033",
+      "curso": "ESEP 02492",
+      "titulo": "Ofimática Word 365",
+      "seccion": "D",
+      "lib_area": "MC38-01",
+      "horario": "Lun, Mié y Vie 08:00–11:30",
+      "aula": "SAUVIR / SALA-VIRT",
+      "ht": "10.5"
+    },
+    "formula": {
+      "escala": "VIG_11",
+      "componentes": "1_TA1 15 · 2_TA2 15 · 3_PA 40 · 4_EF 30, sobre 20",
+      "aprobatoria": "55 (11 de 20)",
+      "shagcom": "SI (base 1033 copiada a los NRC ProTech, C254)",
+      "asistencia": "Mínimo 80 % para aprobar"
+    },
+    "docente": "Sin docente en la hoja"
+  }
 }

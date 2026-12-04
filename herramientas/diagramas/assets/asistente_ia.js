@@ -819,6 +819,10 @@
               intencionDe(normalizar(titulo)) === 'definicion') puntos += 3;
           }
         }
+        // Preguntas de pregrado (Manual Maestro v7 de Registros, C255): no son datos de los centros. Responden preguntas
+        // generales de Banner, pero ceden el primer lugar a lo de los centros y a los instructivos, salvo que se pregunte
+        // por pregrado, Registros o el manual.
+        if (fuente.indexOf('ref-preguntas-pregrado-') !== -1 && !/\b(pregrado|registros|manual maestro|facsa)\b/.test(consulta)) puntos -= 8;
         if (consultaPrerreq && puntos > 0) {
           if (fuente.indexOf('ref-preguntas-complejas-prerrequisitos.md') !== -1) puntos += 14;
           if (fuente.indexOf('ref-restricciones-y-prerrequisitos-por-programa.md') !== -1) puntos += 8;

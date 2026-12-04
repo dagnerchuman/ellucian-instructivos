@@ -10,8 +10,8 @@ Banner pide **SOADEST** la primera vez que se abre SFAREGS en una sesión nueva.
 ### ¿Cómo doy de baja a un alumno de un NRC con DD y hasta cuándo se puede?
 SFAREGS › periodo › ID › **Ir** (si sale SOADEST, ver la pregunta anterior). Baje con **⏬** hasta «Información de curso» (un clic en la tabla no mueve el foco), cambie el **Estatus** del NRC de **RE a DD** y pulse Tab: las horas bajan a 0.000. Al guardar salen «Estimación de cuota procesada» y «Los alumnos ya están inscritos…»; al reabrir, el NRC queda en DD (C189). El DD vale mientras la **parte de periodo** lo permita en SFARSTS: en 202656, la **X06** tiene DD, DW, RE y RW del **07-SEP al 31-OCT-2026** y la X07 no tiene reglas (C156). Si sale «El estatus "DD" es inválido…», esa parte no tiene DD. Un RE no se borra: se cambia a DD.
 
-### ¿Cómo se divide un grupo y se traslada a un alumno a otra sección?
-Es el **Script 16**, probado en TEST el 02/10/2026 (C38). Cuando un grupo pasa el aforo del aula, se abre otra **sección** del mismo curso (B o C) con los datos del NRC original y los alumnos pasan de un NRC al otro (`ref-scripts-ccee-casuisticas.md`, Script 16).
+### ¿Cómo se divide un grupo y se traslada (traspasa) a un alumno de un NRC a otro NRC?
+También se dice **traspaso de estudiantes**, **cambio de NRC**, cambio de sección, mover a otra sección o pasar alumnos de un NRC a otro. Es el **Script 16**, probado en TEST el 02/10/2026 (C38). Cuando un grupo pasa el aforo del aula, se abre otra **sección** del mismo curso (B o C) con los datos del NRC original y los alumnos pasan de un NRC al otro (`ref-scripts-ccee-casuisticas.md`, Script 16).
 1. **SSASECT:** cree el NRC de la nueva sección, con su cupo (ver «¿Cómo creo un NRC en SSASECT?» en la guía de cursos y malla).
 2. **SFAREGS** › periodo › ID del alumno › **Ir:** el NRC de origen pasa de **RE a DD** (baja, ver la pregunta del DD) y el NRC de destino se agrega con **RE**. Guarde.
 3. Si sale **«Reserve Closed»**, el cupo reservado del NRC de destino está lleno: amplíelo en SSASECT › «Lugares reservados» y el máximo en «Detalles de ingreso». En la prueba, la reserva del programa `CMEMC38` pasó de 1 a 2 y el aforo, a 3 (C38).

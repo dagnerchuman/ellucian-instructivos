@@ -2,7 +2,14 @@
 
 Parte de la skill `documentos-uss` (el mapa está en su `SKILL.md`).
 
-## Presentaciones PPTX
+## Plantilla USS 2026 (la vigente desde el 04/12/2026, C257)
+- **Plantilla:** `docs/presentaciones/ppts-ellucian/Ppt. USS 2026.pptx` (o `USS_PPT_2026`). Sus 9 diapositivas son imágenes de fondo: 1 morado, 2 a 5 foto del campus, 6 título con rayas, 7 contenido con líneas moradas, 8 con líneas verdes, 9 cierre verde.
+- **`scripts/pptx/uss2026.py`:** `Deck().nueva('titulo' | 'contenido' | 'contenido2' | 'cierre' | n)` copia el fondo y se dibuja encima con formas nativas (`texto`, `caja`, `circulo`, `flecha`, `imagen`, `etiqueta`, `titulo_contenido`, `pie`); `guardar()` quita las 9 originales y pone el autor.
+- **Geometría:** área útil x 0,45–11,6 in (las líneas empiezan en 11,83); el título va a la derecha del logo USS, desde x 1,9.
+- **Pruebas de punta a punta:** `fuentes/build_pruebas.py <centro> [--muestra]` arma el PPT desde `centros/<centro>/datos.json › demostraciones[0].ejemplo_prueba_2` (pasos, tablas y capturas anotadas). Por centro solo se escribe en `CENTROS`: en qué fase va cada paso, la ficha y, si hace falta, el texto de una fase (`logros`). Hoy: `emprendimiento` (10047, 30 diapositivas) y `computacion` (10045, 27). Arquitectura: `docs/presentaciones/ARQUITECTURA-PPT-PRUEBAS-DE-PUNTA-A-PUNTA.md`.
+- **Revisión visual sin LibreOffice:** una copia del deck por diapositiva y `qlmanage -t -s 1400` (Quick Look cambia Calibri por una letra con serifa).
+
+## Presentaciones PPTX (plantilla anterior)
 En `scripts/pptx/`:
 - **`ussdeck.py`:** arma la estructura desde la plantilla.
   - `build_structure`, `build_cover`, `build_div`, `set_flow_boxes`, `finalize`, `to_pdf`.

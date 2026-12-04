@@ -24,12 +24,12 @@ La nota mínima aprobatoria es 11, y la hoja marca SHAGCOM «SI» (C242). Fuente
 Condiciones: presentar las actividades en las fechas programadas y cumplir con el formato y el proyecto.
 
 ### ¿Cuál es la fórmula de calificación de Computación?
-La hoja marca SHAGCOM «NO» para Computación (C242, U62).
+La hoja del 04/12/2026 marca SHAGCOM «SI» para Computación: en PROD 202721 ya están cargadas la base tradicional `1003` (copiada a 1007, 1008 y 1024) y la base ProTech `1033` (copiada a los demás NRC de ProTech), con componentes `1_PC1`… o `1_TA1`… calificados de 20, aprobatoria 55 y escala `VIG_11` (C254, C258).
 - **Modelo tradicional, Computación I, II y III:** PF = PC1×0,15 + PC2×0,15 + PA×0,40 + EF×0,30. Prácticas en aula calificadas 1 y 2 (15 % cada una), participación en aula 40 % y examen final 30 %. Fuente: sílabo de Computación II v1.
 - **ProTech XP, Word 365, Excel 365, Canva, Excel Asociado y AutoCAD 2D y 3D:** PF = TA1×0,15 + TA2×0,15 + PA×0,40 + EF×0,30. Talleres online 1 y 2 (15 % cada uno), participación en aula con tareas 40 % y examen final 30 %. Para aprobar se necesita 80 % de asistencia. Fuente: sílabo de Word 365. El cronograma de ese sílabo pone el examen final en 20 % (U61).
 
 ### ¿Cuál es la fórmula de calificación de Idiomas?
-La hoja marca SHAGCOM «NO» para Idiomas (C242, U62). Hay dos modelos:
+La hoja del 04/12/2026 todavía marca SHAGCOM «NO» para Idiomas y lista siete componentes; en PROD la base `1004` ya quedó con CI y PO y sus subcomponentes (C254, C258). Hay dos modelos:
 - **A1-B1, parte `I03` (Basic I y II, Intermediate I y II):** PF = CI×0,55 + PO×0,45.
   - CI, 55 %: Edo C 5 %, Edo G 5 %, Mid Term 15 %, Final 15 % y Participación 15 %.
   - PO, 45 %: Club de conversación 25 % y Oral project 20 %.
@@ -41,4 +41,4 @@ La hoja marca SHAGCOM «NO» para Idiomas (C242, U62). Hay dos modelos:
   - Fuente: apuntes («Contraprestación»).
 
 ### ¿Qué componentes van en SHAGCOM?
-Según la hoja de fórmulas (C242), solo Emprendimiento marca SHAGCOM «SI». Sus componentes se configuran en SHAGCOM con los pesos de su fórmula: PC, PSS, PTS, FE y PY en Emprendimiento I y II; PC, PSS, FE, Pitch y PY en Emprendimiento III. Computación e Idiomas marcan «NO», y falta saber qué se carga entonces en Banner (U62). En TEST, los NRC reales de Emprendimiento tenían SHAGCOM vacío (C230). La de Emprendimiento I ya se cargó en el NRC de prueba 10047 (C243): escala `VIG_11` arriba y componentes con nombre numerado, `1_PC`, `2_PSS`, `3_PTS`, `4_FE` y `5_PY`, cada uno calificado de 20.00, con aprobatoria 55 (11 de 20) y sin `ATTRGRD`.
+Según la hoja de fórmulas del 04/12/2026 (C258), Emprendimiento y Computación marcan SHAGCOM «SI» e Idiomas, «NO» (aunque su base 1004 ya está cargada, C254). Sus componentes se configuran en SHAGCOM con los pesos de su fórmula: PC, PSS, PTS, FE y PY en Emprendimiento I y II; PC, PSS, FE, Pitch y PY en Emprendimiento III. Computación usa `1_PC1`, `2_PC2`, `3_PA` y `4_EF` (tradicional) o `1_TA1`, `2_TA2`, `3_PA` y `4_EF` (ProTech XP); Idiomas, CI y PO con subcomponentes (C254). En TEST, los NRC reales de Emprendimiento tenían SHAGCOM vacío (C230). La de Emprendimiento I ya se cargó en el NRC de prueba 10047 (C243): escala `VIG_11` arriba y componentes con nombre numerado, `1_PC`, `2_PSS`, `3_PTS`, `4_FE` y `5_PY`, cada uno calificado de 20.00, con aprobatoria 55 (11 de 20) y sin `ATTRGRD`.

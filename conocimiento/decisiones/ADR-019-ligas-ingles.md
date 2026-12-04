@@ -1,12 +1,15 @@
 ---
 id: ADR-019
 titulo: En Inglés, el NRC teórico y el club de conversación van unidos por una liga
-estado: aceptado
+estado: reemplazado
+reemplazado_por: ADR-027
 fecha: 2026-10-05
 fuentes: [C52, R18, U27]
 temas: [idiomas, nrc, matricula]
 ---
 # ADR-019 · En Inglés, el NRC teórico y el club de conversación van unidos por una liga
+
+> **Reemplazado por [ADR-027](ADR-027-ingles-solo-nrc-sin-ligas.md) (03/12/2026, C256).** Por decisión interna de la USS, Inglés se programa solo con NRC, sin liga. Lo de abajo se probó en TEST 202656 y se deja como historia.
 
 ## Contexto
 Cada curso de Inglés tiene una parte teórica y un club de conversación (C52). En Banner, un curso se programa como NRC, y un mismo curso puede tener varios NRC. El instructivo «5.3_4.1.4.1.9 Crear Ligas» explica cómo unir NRC del mismo curso para que el alumno los matricule juntos (R18).

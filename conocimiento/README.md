@@ -52,7 +52,7 @@ Memoria compartida de las personas y los agentes (Claude Code, Antigravity u otr
 | [ADR-016](decisiones/ADR-016-confidencialidad-y-publicacion.md) | Netlify publica solo main, y en main se publica solo lo que pide el usuario | aceptado |
 | [ADR-017](decisiones/ADR-017-formato-entregables-uss.md) | Los entregables siguen el formato USS y la estructura SEUSS / Ellucian / Resultado | aceptado |
 | [ADR-018](decisiones/ADR-018-base-de-conocimiento.md) | El conocimiento del proyecto vive como código, y los ADR aceptados son restricciones | aceptado |
-| [ADR-019](decisiones/ADR-019-ligas-ingles.md) | En Inglés, el NRC teórico y el club de conversación van unidos por una liga | aceptado |
+| [ADR-019](decisiones/ADR-019-ligas-ingles.md) | En Inglés, el NRC teórico y el club de conversación van unidos por una liga | reemplazado por ADR-027 |
 | [ADR-020](decisiones/ADR-020-carga-por-contrato.md) | La carga de los docentes de Centros se mediría por contrato (SIAFLCT y SIACONA) | propuesto |
 | [ADR-021](decisiones/ADR-021-asistente-conocimiento-local-y-modo-seguro.md) | El asistente responde con conocimiento local y bloquea pantallas sin evidencia | aceptado |
 | [ADR-022](decisiones/ADR-022-instructivos-como-imagenes.md) | Los instructivos se muestran como imágenes WebP y cada paso de las guías trae su diapositiva | aceptado |
@@ -60,5 +60,6 @@ Memoria compartida de las personas y los agentes (Claude Code, Antigravity u otr
 | [ADR-024](decisiones/ADR-024-enrutamiento-de-skills.md) | Las skills se eligen con una tabla de enrutamiento y se cargan por partes | aceptado |
 | [ADR-025](decisiones/ADR-025-ciclo-de-la-ia-y-ruta-de-escape.md) | Todo archivo se abre y se evalúa antes de entregarlo, y todo dato lleva su fuente o un «No lo sé» | aceptado |
 | [ADR-026](decisiones/ADR-026-periodo-202721.md) | Desde 2027 el periodo de los centros es año + 2 + secuencia (202721) | aceptado |
+| [ADR-027](decisiones/ADR-027-ingles-solo-nrc-sin-ligas.md) | En Inglés se programa solo el NRC, sin liga con el club de conversación | aceptado |
 
 Para una decisión nueva, copia [`decisiones/plantilla-adr.md`](decisiones/plantilla-adr.md).

@@ -1223,6 +1223,98 @@
         "7.1.10 Generar Selecciones"
       ],
       "top": 2
+    },
+    {
+      "q": "como hago una lista cruzada de nrc",
+      "espera": [
+        "ref-preguntas-pregrado-programacion-nrc"
+      ],
+      "top": 3
+    },
+    {
+      "q": "que es ssaxmti",
+      "espera": [
+        "ref-preguntas-pregrado-programacion-nrc"
+      ],
+      "top": 3
+    },
+    {
+      "q": "un grupo tiene dos horarios creo otro nrc",
+      "espera": [
+        "ref-preguntas-pregrado-programacion-nrc"
+      ],
+      "top": 3
+    },
+    {
+      "q": "diferencia entre liga y lista cruzada",
+      "espera": [
+        "ref-preguntas-pregrado-programacion-nrc"
+      ],
+      "top": 3
+    },
+    {
+      "q": "en que orden va el cierre academico",
+      "espera": [
+        "ref-preguntas-pregrado-procesos-y-cierre"
+      ],
+      "top": 3
+    },
+    {
+      "q": "diferencia entre saamapp y sarbdsn",
+      "espera": [
+        "ref-preguntas-pregrado-procesos-y-cierre"
+      ],
+      "top": 3
+    },
+    {
+      "q": "como corrijo una nota que ya paso a historia",
+      "espera": [
+        "ref-preguntas-pregrado-procesos-y-cierre"
+      ],
+      "top": 3
+    },
+    {
+      "q": "que es un sobrepaso de inscripcion",
+      "espera": [
+        "ref-preguntas-pregrado-procesos-y-cierre",
+        "Gestionar los sobrepasos"
+      ],
+      "top": 3
+    },
+    {
+      "q": "¿cómo hago un traspaso de un estudiante de un NRC a otro NRC?",
+      "espera": [
+        "ref-preguntas-frecuentes-matricula#script 16"
+      ],
+      "top": 3
+    },
+    {
+      "q": "traspaso de estudiantes de un nrc a otro",
+      "espera": [
+        "ref-preguntas-frecuentes-matricula#script 16"
+      ],
+      "top": 3
+    },
+    {
+      "q": "pasar alumnos de un nrc a otro nrc",
+      "espera": [
+        "ref-preguntas-frecuentes-matricula#script 16"
+      ],
+      "top": 3
+    },
+    {
+      "q": "cambiar a un alumno de NRC",
+      "espera": [
+        "ref-preguntas-frecuentes-matricula#script 16"
+      ],
+      "top": 3
+    },
+    {
+      "q": "mover un alumno a otra sección",
+      "espera": [
+        "ref-preguntas-frecuentes-matricula#script 16"
+      ],
+      "top": 1
     }
   ]
 }

@@ -693,5 +693,36 @@
     },
     "escenario": "Muchos a muchos con restricción: sección teórica AT (liga TA) vinculada a sus opciones de práctica AC1 presencial o AC2/AC3 virtual (liga PA)",
     "_leeme": "Liga = NRC del mismo curso que el alumno matricula juntos. Validado con PPT de programación y TEST."
+  },
+  "produccion_202721": {
+    "_leeme": "NRC base de producción para afiches y exposiciones. Hoja «NRC VERANO 202721 CENTROS EMPRESARIALES», 04/12/2026 (C258). Solo NRC, sin liga (ADR-027)",
+    "periodo": "202721",
+    "parte": {
+      "codigo": "I03",
+      "fechas": "01-FEB a 31-MAR-2027",
+      "semanas": 9,
+      "fuente": "Fechas de la parte en 202721 vistas en TEST (C238); las confirma cada jefatura (U58)",
+      "otra": "I04, 01-FEB a 30-ABR-2027 (13 semanas), para Basic III e Intermediate III"
+    },
+    "programa": "IMEMI03",
+    "departamento": "EMID",
+    "nrcs": 70,
+    "nrc_base": {
+      "nrc": "1004",
+      "curso": "ESEP 06083",
+      "titulo": "Basic I",
+      "seccion": "E",
+      "lib_area": "MI03-01",
+      "horario": "Lun, Mié y Vie 14:00–16:00 (sábado 11:00–13:00)",
+      "aula": null,
+      "ht": "8"
+    },
+    "formula": {
+      "escala": "CEN_100",
+      "componentes": "CI 55 + PO 45, con subcomponentes, sobre 100",
+      "aprobatoria": "75",
+      "shagcom": "Base 1004 cargada en PROD (C254); la hoja aún dice NO"
+    },
+    "docente": "Sin docente en la hoja"
   }
 }

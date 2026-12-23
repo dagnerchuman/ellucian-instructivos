@@ -653,7 +653,7 @@ JS_INICIO = """<script>
   var caja=document.querySelector('.inicio-flujo'); if(!caja) return;
   var filas=[].slice.call(caja.querySelectorAll('li')), aviso=caja.querySelector('.if-aviso');
   function activar(i){filas.forEach(function(f,k){f.classList.toggle('if-activa',k===i);f.classList.toggle('if-hecha',k<i);});
-    if(filas[i]) filas[i].scrollIntoView({block:'nearest',behavior:'smooth'});}
+    if(caja.open && filas[i]) filas[i].scrollIntoView({block:'nearest',behavior:'smooth'});}
   function decir(t){aviso.textContent=t;aviso.classList.add('if-ver');}
   function ir(d){
     if(d.flujo){location.href=d.flujo;return;}
@@ -670,6 +670,8 @@ JS_INICIO = """<script>
     if(d==='siguiente'){activar(i+1);return;}
     activar(i); ir(d);
   });
+  // Al volver desde otro flujo, el navegador puede restaurar el desplegable abierto.
+  window.addEventListener('pageshow',function(e){if(e.persisted) caja.open=false;});
   activar(0);
 })();
 </script>"""
@@ -708,7 +710,7 @@ def _html_inicio(slug, carpeta_html):
         + f'</span><span class="if-botones">{boton("if-si", "Sí", q["si"])}{boton("if-no", "No", q["no"])}</span></li>'
         for k, q in enumerate(ini["preguntas"], 1))
     return ("<!-- === INICIO DEL FLUJO === -->\n" + CSS_INICIO
-            + f'<details class="inicio-flujo" open>\n  <summary>{e(ini["titulo"])}</summary>\n'
+            + f'<details class="inicio-flujo">\n  <summary>{e(ini["titulo"])}</summary>\n'
             f'  <p class="if-intro">{e(ini["intro"])}</p>\n  <ol>{filas}</ol>\n  <p class="if-aviso" role="status"></p>\n</details>\n'
             + JS_INICIO + "\n<!-- === /INICIO DEL FLUJO === -->\n")
 

@@ -5071,7 +5071,7 @@ border:1px solid #0d9488;background:transparent;color:#0f766e;transition:transfo
 .inicio-flujo .if-aviso{margin:.6rem 0 0;padding:.5rem .7rem;border-radius:.5rem;background:rgba(13,148,136,.08);display:none}
 .inicio-flujo .if-aviso.if-ver{display:block}
 @media (max-width:640px){.inicio-flujo li{grid-template-columns:1.6rem 1fr}.inicio-flujo .if-botones{grid-column:2}}
-</style><details class="inicio-flujo" open>
+</style><details class="inicio-flujo">
   <summary>¿Por dónde empiezo?</summary>
   <p class="if-intro">Responda en orden. Con «Sí» pasa a la pregunta siguiente; con «No» se abre lo que falta. Así no repite lo que ya completó.</p>
   <ol><li><span class="if-n">1</span><span>¿Ya existen el periodo 202656 y la parte X06?<span class="if-cita">C180</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el otro flujo" data-ir="{&quot;flujo&quot;: &quot;../07-script-11-apertura-de-periodo/computacion-07-script-11-apertura-de-periodo.html&quot;}">No</button></span></li><li><span class="if-n">2</span><span>¿El NRC 10045 ya existe con su horario y su docente?<span class="if-cita">C180</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el paso 1" data-ir="{&quot;paso&quot;: 1}">No</button></span></li><li><span class="if-n">3</span><span>¿Ya se revisó la carga del docente en SIAASGN?<span class="if-cita">C180</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el paso 4" data-ir="{&quot;paso&quot;: 4}">No</button></span></li><li><span class="if-n">4</span><span>¿El curso ya está en la malla y el NRC tiene su fórmula y su regla de asistencia?<span class="if-cita">C181 · C182</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el paso 5" data-ir="{&quot;paso&quot;: 5}">No</button></span></li><li><span class="if-n">5</span><span>¿El alumno ya existe y está admitido en su ruta (CMEMC44)?<span class="if-cita">C185</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el otro flujo" data-ir="{&quot;flujo&quot;: &quot;../04-persona-y-admision/computacion-04-persona-y-admision.html&quot;}">No</button></span></li><li><span class="if-n">6</span><span>¿El alumno ya está matriculado con RE en el 10045?<span class="if-cita">C185</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el paso 8" data-ir="{&quot;paso&quot;: 8}">No</button></span></li><li><span class="if-n">7</span><span>¿El docente ya pasó lista y puso las notas?<span class="if-cita">C186 · C187</span></span><span class="if-botones"><button type="button" class="if-si" title="Pasa a la pregunta siguiente" data-ir="&quot;siguiente&quot;">Sí</button><button type="button" class="if-no" title="Abre el paso 9" data-ir="{&quot;paso&quot;: 9}">No</button></span></li><li><span class="if-n">8</span><span>¿La nota final ya se revisó en SFASLST y se hizo el pase a historia?<span class="if-cita">C188 · C190</span></span><span class="if-botones"><button type="button" class="if-si" title="Abre el paso 14" data-ir="{&quot;paso&quot;: 14}">Sí</button><button type="button" class="if-no" title="Abre el paso 11" data-ir="{&quot;paso&quot;: 11}">No</button></span></li></ol>
@@ -5082,7 +5082,7 @@ border:1px solid #0d9488;background:transparent;color:#0f766e;transition:transfo
   var caja=document.querySelector('.inicio-flujo'); if(!caja) return;
   var filas=[].slice.call(caja.querySelectorAll('li')), aviso=caja.querySelector('.if-aviso');
   function activar(i){filas.forEach(function(f,k){f.classList.toggle('if-activa',k===i);f.classList.toggle('if-hecha',k<i);});
-    if(filas[i]) filas[i].scrollIntoView({block:'nearest',behavior:'smooth'});}
+    if(caja.open && filas[i]) filas[i].scrollIntoView({block:'nearest',behavior:'smooth'});}
   function decir(t){aviso.textContent=t;aviso.classList.add('if-ver');}
   function ir(d){
     if(d.flujo){location.href=d.flujo;return;}
@@ -5099,6 +5099,8 @@ border:1px solid #0d9488;background:transparent;color:#0f766e;transition:transfo
     if(d==='siguiente'){activar(i+1);return;}
     activar(i); ir(d);
   });
+  // Al volver desde otro flujo, el navegador puede restaurar el desplegable abierto.
+  window.addEventListener('pageshow',function(e){if(e.persisted) caja.open=false;});
   activar(0);
 })();
 </script>

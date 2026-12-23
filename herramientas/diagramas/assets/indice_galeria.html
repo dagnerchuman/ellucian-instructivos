@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <!-- Diagramas generados automáticamente. No editar a mano: modificar plantillas.py o datos.json y ejecutar herramientas/diagramas/generar.py -->
-<html lang="es" data-theme="light">
+<html lang="es" data-type="software" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Diagramas de Banner, afiches de consulta y asistente de los Centros Empresariales de la Universidad Señor de Sipán.">
 <title>Diagramas de los Centros Empresariales · USS en Banner</title>
 <script>
   (function () {
@@ -29,53 +32,69 @@
 </style>
 <link rel="stylesheet" href="../herramientas/diagramas/assets/asistente_ia.css">
 </head>
-<body>
-
+<body class="gallery">
+<a class="skip" href="#contenido">Ir a los diagramas</a>
 <header class="top-header">
-  <div class="header-container">
-    <div class="header-main-row">
-      <div class="title-wrap">
-        <h1>Centros Empresariales en Banner: diagramas paso a paso</h1>
-        <p class="header-sub">Idiomas, Computación y Emprendimiento · Universidad Señor de Sipán · Elaborado por: {autor}</p>
-      </div>
-      <div class="header-actions">
-        <a class="theme-toggle-btn test-link-btn" href="{url_test}" target="_blank" rel="noopener" title="Abrir Banner TEST de la USS en una pestaña nueva. Cada persona entra con su propia cuenta de Google.">
-          <span>🔐</span> <span>Banner TEST</span>
-        </a>
-        <button type="button" class="ai-fab-header-btn" onclick="var b=document.getElementById('ai-fab-btn');if(b)b.click();" title="Consultar al Asistente IA de Centros Empresariales">
-          <span class="ai-fab-sparkle">✨</span> <span>Asistente IA</span>
-        </button>
-        <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Alternar tema claro/oscuro">
-          <span id="theme-icon">🌓</span> <span id="theme-txt">Tema</span>
-        </button>
-      </div>
+  <div class="wrap masthead">
+    <div class="identity">
+      <img width="128" height="30" src="../herramientas/diagramas/assets/uss.png" alt="Universidad Señor de Sipán">
+      <strong>Centros Empresariales</strong>
     </div>
-
-    <div class="controls-bar">
-      <div class="filter-chips" role="tablist" aria-label="Filtrar por centro">
-        <button type="button" class="filter-chip active" data-filter="all">Todos</button>
-        <button type="button" class="filter-chip" data-filter="comun">Los tres centros</button>
-        <button type="button" class="filter-chip" data-filter="idiomas">Idiomas</button>
-        <button type="button" class="filter-chip" data-filter="computacion">Computación</button>
-        <button type="button" class="filter-chip" data-filter="emprendimiento">Emprendimiento</button>
-      </div>
-
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="search" class="search-input" id="search-input" name="ccee_search_term" placeholder="Buscar por título, número, capacidad..." autocomplete="one-time-code" data-lpignore="true">
-      </div>
-    </div>
+    <nav aria-label="Recursos de Centros">
+      <button type="button" id="posters-open" aria-haspopup="dialog" aria-controls="posters"><i class="icon images"></i>Afiches</button>
+      <a class="guide-link" href="../docs/capacitacion/GUÍA DE ACTIVACIÓN DEL ASISTENTE IA - CENTROS EMPRESARIALES.pdf" target="_blank" rel="noopener" aria-label="Guía de IA en PDF"><i class="icon book"></i>Guía de IA</a>
+      <a href="{url_test}" target="_blank" rel="noopener" title="Ingresar al entorno de pruebas de Banner con su cuenta">Banner TEST<i class="icon external"></i></a>
+      <button type="button" id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema"><i class="icon theme"></i></button>
+      <button type="button" id="assistant-open" aria-controls="ai-drawer" aria-expanded="false"><i class="icon sparkle"></i>Asistente IA</button>
+    </nav>
   </div>
 </header>
 
-<main>
-  <div id="no-results">
-    <h3>No se encontraron diagramas coincidentes</h3>
-    <p>Prueba con otros términos de búsqueda o selecciona otro centro.</p>
+<main id="contenido" class="wrap">
+  <div class="intro" data-enter>
+    <div>
+      <h1>Banner paso a paso</h1>
+      <p>Diagramas de Idiomas, Computación y Emprendimiento</p>
+    </div>
+    <label class="search-box">
+      <i class="icon search"></i>
+      <input type="search" id="search-input" name="ccee_search_term" aria-label="Buscar por título, número o capacidad" placeholder="Buscar por título, número o capacidad" autocomplete="off" data-lpignore="true">
+    </label>
+  </div>
+  <div class="controls-bar">
+    <div class="filter-chips" role="group" aria-label="Filtrar por centro">
+      <button type="button" class="filter-chip active" data-filter="all">Todos</button>
+      <button type="button" class="filter-chip" data-filter="comun">Los tres centros</button>
+      <button type="button" class="filter-chip" data-filter="idiomas">Idiomas</button>
+      <button type="button" class="filter-chip" data-filter="computacion">Computación</button>
+      <button type="button" class="filter-chip" data-filter="emprendimiento">Emprendimiento</button>
+    </div>
+    <select id="center-select" aria-label="Filtrar por centro"></select>
+    <div class="views" role="group" aria-label="Presentación">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Ver en cuadrícula" title="Cuadrícula"><i class="icon tiles"></i></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="Ver en lista" title="Lista"><i class="icon rows"></i></button>
+    </div>
+  </div>
+  <p class="sr-only" id="result-count" role="status"></p>
+  <div id="no-results" hidden>
+    <h2>Sin resultados</h2>
+    <p>Pruebe otro término o consulte los diagramas de todos los centros.</p>
+    <button type="button" id="clear-filters">Limpiar filtros</button>
   </div>
   {secciones}
 </main>
-
+<footer class="wrap credits">Universidad Señor de Sipán <span>Elaborado por: {autor}</span></footer>
+<dialog id="posters" aria-labelledby="posters-title">
+  <header>
+    <h2 id="posters-title">Afiches de Banner</h2>
+    <form method="dialog"><button aria-label="Cerrar afiches"><i class="icon close"></i></button></form>
+  </header>
+  <p>Cada PDF se abre en una pestaña nueva y cabe en una hoja A4.</p>
+  <h3>Términos de Banner</h3>
+  {glosarios}
+  <h3>Prueba de punta a punta</h3>
+  <div id="phase-links">{afiches_fases}</div>
+</dialog>
 {asistente_ia_html}
 
   <!--__KNOWLEDGE_SCRIPT__-->

@@ -1,211 +1,123 @@
-(function() {
-  var themeBtn = document.getElementById('theme-toggle');
-  var searchInput = document.getElementById('search-input');
-  var chips = document.querySelectorAll('.filter-chip');
-  var cards = document.querySelectorAll('.card');
-  var sections = document.querySelectorAll('.center-section');
-  var noResults = document.getElementById('no-results');
+(function () {
+  const root = document.documentElement;
+  const theme = document.getElementById('theme-toggle');
+  const search = document.getElementById('search-input');
+  const chips = [...document.querySelectorAll('.filter-chip')];
+  const centerSelect = document.getElementById('center-select');
+  const cards = [...document.querySelectorAll('.center-section .card')];
+  const sections = document.querySelectorAll('.center-section');
+  const views = document.querySelectorAll('[data-view]');
+  const results = document.getElementById('result-count');
+  const dialog = document.getElementById('posters');
+  let current = 'all';
 
-  // Alternar tema
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function() {
-      var cur = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('archify-theme', next); } catch (_) {}
-    });
+  function guardar(nombre, valor) {
+    try { localStorage.setItem(nombre, valor); } catch (_) {}
   }
 
-  // Inicializar conteos reales de los chips según las tarjetas en el DOM
-  chips.forEach(function(chip) {
-    var filter = chip.getAttribute('data-filter');
-    var label = chip.textContent.trim();
-    var count = filter === 'all' ? cards.length : document.querySelectorAll('.card[data-center="' + filter + '"]').length;
-    chip.textContent = label + ' (' + count + ')';
+  function rotularTema() {
+    theme.title = root.dataset.theme === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro';
+    theme.setAttribute('aria-label', theme.title);
+  }
+  rotularTema();
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    guardar('archify-theme', root.dataset.theme);
+    rotularTema();
   });
 
-  var currentFilter = 'all';
-
-  // Sanitización de autocompletado del navegador (evitar que inserte correos institucionales guardados)
-  function limpiarAutofillEmail() {
-    if (!searchInput) return;
-    var v = searchInput.value || '';
-    if (v.indexOf('@') !== -1 || v.toLowerCase().indexOf('katherin') !== -1) {
-      searchInput.value = '';
-    }
+  function cambiarVista(vista) {
+    document.body.classList.toggle('compact', vista === 'list');
+    views.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === vista));
   }
-  limpiarAutofillEmail();
-  setTimeout(limpiarAutofillEmail, 60);
-  setTimeout(limpiarAutofillEmail, 300);
-  setTimeout(limpiarAutofillEmail, 800);
+  views.forEach(b => b.addEventListener('click', () => {
+    cambiarVista(b.dataset.view);
+    guardar('ccee-vista', b.dataset.view);
+  }));
+  try { cambiarVista(localStorage.getItem('ccee-vista') === 'list' ? 'list' : 'grid'); } catch (_) {}
 
-  function aplicarFiltros() {
-    if (!searchInput) return;
-    limpiarAutofillEmail();
-    var raw = (searchInput.value || '').trim();
-    if (raw.indexOf('@') !== -1 || raw.toLowerCase().indexOf('katherin') !== -1) {
-      searchInput.value = '';
-      raw = '';
-    }
-    var q = raw.toLowerCase();
-    var visibleTotal = 0;
-
-    sections.forEach(function(sec) {
-      var centerId = sec.getAttribute('data-center');
-      var secMatchesCenter = (currentFilter === 'all' || currentFilter === centerId);
-      var visibleInSec = 0;
-
-      var secCards = sec.querySelectorAll('.card');
-      secCards.forEach(function(c) {
-        var title = c.getAttribute('data-title') || '';
-        var cap = c.getAttribute('data-cap') || '';
-        var num = c.getAttribute('data-num') || '';
-        var matchesSearch = !q || title.indexOf(q) !== -1 || cap.indexOf(q) !== -1 || num === q;
-
-        if (secMatchesCenter && matchesSearch) {
-          c.classList.remove('hidden');
-          visibleInSec++;
-          visibleTotal++;
-        } else {
-          c.classList.add('hidden');
-        }
-      });
-
-      sec.querySelectorAll('.phase-group').forEach(function(grupo) {
-        var visibles = grupo.querySelectorAll('.card:not(.hidden)').length;
-        grupo.classList.toggle('hidden', visibles === 0);
-      });
-
-      if (visibleInSec === 0) {
-        sec.classList.add('hidden');
-      } else {
-        sec.classList.remove('hidden');
-      }
-    });
-
-    if (noResults) {
-      if (visibleTotal === 0) {
-        noResults.classList.add('visible');
-      } else {
-        noResults.classList.remove('visible');
-      }
-    }
-  }
-
-  function setFilter(filterId, updateUrl) {
-    currentFilter = filterId || 'all';
-    chips.forEach(function(c) {
-      if (c.getAttribute('data-filter') === currentFilter) {
-        c.classList.add('active');
-      } else {
-        c.classList.remove('active');
-      }
-    });
-    aplicarFiltros();
-    if (updateUrl) {
-      var newHash = (currentFilter === 'all') ? '' : '#sec-' + currentFilter;
-      // Solo cambia el «#»; la ruta queda igual. Antes se agregaba «/» a «index.html» y la dirección quedaba en
-      // «index.html/#sec-…»: cada diagrama y cada miniatura apuntaba a una carpeta que no existe (404) hasta pulsar F5 (C240).
-      if (window.location.hash !== newHash) {
-        if (history.replaceState) {
-          history.replaceState(null, '', window.location.pathname + window.location.search + newHash);
-        } else {
-          window.location.hash = newHash;
-        }
-      }
-    }
-  }
-
-  function leerHash() {
-    var h = (window.location.hash || '').replace('#', '');
-    if (h) {
-      var targetCenter = h.replace('sec-', '');
-      var matchingChip = document.querySelector('.filter-chip[data-filter="' + targetCenter + '"]');
-      if (matchingChip) {
-        setFilter(targetCenter, false);
-        return;
-      }
-    }
-    setFilter('all', false);
-  }
-
-  chips.forEach(function(chip) {
-    chip.addEventListener('click', function() {
-      var f = chip.getAttribute('data-filter') || 'all';
-      setFilter(f, true);
+  const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const indice = cards.map(c => normalizar(c.dataset.title + ' ' + c.dataset.cap));
+  chips.forEach(chip => {
+    centerSelect.add(new Option(chip.textContent, chip.dataset.filter));
+    const n = document.createElement('span');
+    chip.append(n);
+    chip.addEventListener('click', () => {
+      seleccionar(chip.dataset.filter);
+      // Mantener intacta la ruta index.html, incluso bajo un prefijo de Live Server (C240).
+      const hash = current === 'all' ? '' : '#sec-' + current;
+      if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
+      window.scrollTo(0, 0);
     });
   });
 
-  if (searchInput) {
-    searchInput.addEventListener('input', aplicarFiltros);
-    searchInput.addEventListener('change', aplicarFiltros);
-  }
-  window.addEventListener('hashchange', leerHash);
-  leerHash();
-})();
+  centerSelect.addEventListener('change', () => chips[centerSelect.selectedIndex].click());
 
-// Carga progresiva (lazy loading) con indicador visual para miniaturas SVG
-(function initThumbLazyLoading() {
-  var lazyImgs = document.querySelectorAll('.thumb img[data-src]');
-  if (!lazyImgs.length) return;
-
-  function resolveThumbnailUrl(dataSrc) {
-    if (!dataSrc || dataSrc.startsWith('http') || dataSrc.startsWith('data:') || dataSrc.startsWith('/')) {
-      return dataSrc;
-    }
-    var path = window.location.pathname;
-    if (!path.endsWith('/') && !path.endsWith('.html')) {
-      return path + '/' + dataSrc;
-    }
-    return dataSrc;
-  }
-
-  function markLoaded(img) {
-    var parent = img.closest('.thumb');
-    if (parent) parent.classList.add('loaded');
-    img.classList.add('is-loaded');
-  }
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries, obs) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var img = entry.target;
-          var dataSrc = img.getAttribute('data-src');
-          if (dataSrc) {
-            var targetSrc = resolveThumbnailUrl(dataSrc);
-            img.onload = function () {
-              markLoaded(img);
-            };
-            img.onerror = function () {
-              var parent = img.closest('.thumb');
-              if (parent) parent.classList.add('loaded', 'error');
-            };
-            img.src = targetSrc;
-            img.removeAttribute('data-src');
-            if (img.complete && img.naturalWidth > 0) {
-              markLoaded(img);
-            }
-          }
-          obs.unobserve(img);
-        }
-      });
-    }, {
-      rootMargin: '300px 0px 300px 0px',
-      threshold: 0.01
-    });
-
-    lazyImgs.forEach(function (img) {
-      observer.observe(img);
-    });
-  } else {
-    lazyImgs.forEach(function (img) {
-      var dataSrc = img.getAttribute('data-src');
-      if (dataSrc) {
-        img.src = resolveThumbnailUrl(dataSrc);
-        img.removeAttribute('data-src');
+  function filtrar() {
+    // Evitar que un correo autocompletado oculte todos los diagramas.
+    if (search.value.includes('@')) search.value = '';
+    const q = normalizar(search.value.trim());
+    const palabras = q.split(/\s+/);
+    const counts = { all: 0 };
+    let total = 0;
+    cards.forEach((card, i) => {
+      const {center, num} = card.dataset;
+      const match = palabras.every(t => indice[i].includes(t)) || num === q || num.padStart(2, '0') === q;
+      if (match) {
+        counts.all++;
+        counts[center] = (counts[center] || 0) + 1;
       }
-      markLoaded(img);
+      card.hidden = !match || (current !== 'all' && center !== current);
+      if (!card.hidden) total++;
     });
+    chips.forEach((chip, i) => {
+      const n = counts[chip.dataset.filter] || 0;
+      chip.querySelector('span').textContent = n;
+      centerSelect.options[i].textContent = chip.firstChild.textContent + ' (' + n + ')';
+    });
+    sections.forEach(sec => {
+      sec.hidden = !sec.querySelector('.card:not([hidden])');
+      sec.querySelectorAll('.phase-group').forEach(group => {
+        const n = group.querySelectorAll('.card:not([hidden])').length;
+        group.hidden = !n;
+        group.querySelector('.phase-count').textContent = n + (n === 1 ? ' diagrama' : ' diagramas');
+      });
+    });
+    document.getElementById('no-results').hidden = total !== 0;
+    results.textContent = total === 1 ? '1 diagrama' : total + ' diagramas';
   }
+
+  function seleccionar(filtro) {
+    current = chips.some(c => c.dataset.filter === filtro) ? filtro : 'all';
+    centerSelect.value = current;
+    chips.forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === current);
+      c.setAttribute('aria-pressed', c.dataset.filter === current);
+    });
+    filtrar();
+  }
+  function desdeHash() {
+    if (location.hash !== '#contenido') seleccionar(location.hash.replace(/^#(sec-)?/, ''));
+  }
+  window.addEventListener('hashchange', desdeHash);
+  search.addEventListener('input', filtrar);
+  search.addEventListener('change', filtrar);
+  window.addEventListener('pageshow', filtrar);
+  document.getElementById('clear-filters').addEventListener('click', () => {
+    search.value = '';
+    chips[0].click();
+    search.focus();
+  });
+  desdeHash();
+
+  document.getElementById('posters-open').addEventListener('click', () => {
+    dialog.showModal();
+  });
+  dialog.addEventListener('click', e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+  document.getElementById('assistant-open').addEventListener('click', () => {
+    document.getElementById('ai-fab-btn').click();
+  });
 })();

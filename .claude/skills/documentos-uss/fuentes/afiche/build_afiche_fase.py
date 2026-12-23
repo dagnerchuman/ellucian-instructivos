@@ -9,7 +9,9 @@ Aquí solo van los rótulos: qué paso de cada centro corresponde a cada paso de
 y los campos, qué dato de producción va (VAL) y los «Ojo» con su C##.
 """
 import argparse
+import base64
 import html
+import json
 import os
 import pathlib
 import sys
@@ -18,7 +20,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, '..'))
 sys.path.insert(0, os.path.join(AQUI, '..', '..', 'scripts', 'pdf'))
 import build_pruebas as BP  # noqa: E402
-from common import PAGINAS, _url, check_pdf, fmt, render  # noqa: E402
+from ficha import ESTILO, cabecera
+from common import PAGINAS, check_pdf, fmt, render  # noqa: E402
 
 RAIZ = BP.RAIZ
 COLOR = {'emprendimiento': '#C2501C', 'computacion': '#0E8A5F', 'idiomas': '#7030A0'}
@@ -26,6 +29,42 @@ NOMBRE = {'emprendimiento': 'Emprendimiento', 'computacion': 'Computación', 'id
 
 
 DIAPOS = os.path.join(RAIZ, 'visor_instructivos/diapositivas')
+
+# Zonas de datos personales de las capturas de TEST revisadas para el PDF público.
+# Archivo: (altura para un ancho de 800 px, rectángulos en píxeles desde la esquina superior izquierda).
+# No publicar una captura distinta hasta revisar sus campos.
+RESERVAS = {
+    '01-ssasect-crear.png': (536, []),
+    '02-ssasect-horario.png': (536, []),
+    '03-ssasect-docente.png': (609, [(124, 314, 56, 14), (186, 314, 150, 14)]),
+    '04-siaasgn-carga.png': (609, [(20, 84, 210, 17)]),
+    '05-smaarea-malla.png': (536, []),
+    '08-ssasect-cupo.png': (541, []),
+    '06-shagcom-formula-b.png': (419, []),
+    '07-soaatrk-asistencia.png': (594, [(329, 559, 60, 14)]),
+    '09-goamtch-alumno-b.png': (419, [
+        (78, 94, 152, 11), (78, 107, 152, 23), (78, 149, 151, 12), (468, 122, 184, 25),
+        (472, 180, 151, 13), (473, 210, 157, 11)]),
+    '10-saaquik-admision-c.png': (419, [(14, 56, 189, 14)]),
+    '11-sfaregs-matricula-c.png': (541, [(96, 74, 244, 15)]),
+    '12-ssasect-docente-autoservicio-b.png': (541, [(110, 259, 193, 13)]),
+    '09-autoservicio-asistencia.png': (620, [(638, 10, 162, 22)]),
+    '14-autoservicio-notas.png': (541, []),
+    '15-sfaslst-nota-final.png': (541, []),
+    '12-sfaregs-baja-dd-b.png': (620, [(110, 87, 54, 15), (170, 86, 70, 17)]),
+    '13-shrroll-pase-historia-b.png': (651, [(430, 417, 73, 17)]),
+    '17-shacrse-historia.png': (541, [(18, 74, 244, 13)]),
+}
+
+
+def captura_publica(ruta):
+    alto, zonas = RESERVAS[ruta.name]
+    if not zonas:
+        return f'<img src="{ruta.as_uri()}" alt="">'
+    # El navegador imprime únicamente la copia sin datos creada por render.js.
+    datos = base64.b64encode(ruta.read_bytes()).decode('ascii')
+    return (f'<img data-reservas="{json.dumps(zonas)}" data-alto="{alto}" '
+            f'src="data:image/png;base64,{datos}" alt="">')
 
 
 def centro_datos(c):
@@ -69,7 +108,7 @@ VAL = {
 
 AFICHE = {
     '0': {
-        'ojo_titulo': 'OJO: LO QUE YA SE CONFIRMÓ',
+        'ojo_titulo': 'PUNTOS CONFIRMADOS',
         'pasos': [
             {'rot': 'Crear el código del periodo', 'pagina': 'STVTERM', 'quien': 'Registros Académicos',
              'diapo': ('1.1.1', 18), 'campos': ['Periodo (6 caracteres): 202721', 'Descripción: «Verano 2027»',
@@ -277,7 +316,7 @@ CAMPOS = {
         (1, 'Decisión', 'el alumno sin notas se da de baja con DD'),
         (2, 'SOADEST', 'DATABASE en los cinco campos, sin guardar'),
         (3, 'Periodo · ID', '202721 · ID del alumno › Ir'), (4, 'Cursos del alumno', '1033 (ESEP 02492, X02)'),
-        (5, 'Foco', '⏬ hasta «Información de curso» › Estatus'), (6, 'Estatus del NRC', 'RE › DD › Tab'),
+        (5, 'Foco', 'Bajar hasta «Información de curso» › Estatus'), (6, 'Estatus del NRC', 'RE › DD › Tab'),
         (7, 'Guardar', '«Estimación de cuota procesada»'), (8, 'Comprobar (Ir otra vez)', 'DD · 0.000 horas'),
         (9, 'Total de ingreso', 'cuotas y horas recalculadas')],
     ('computacion', 13): [
@@ -293,67 +332,59 @@ CAMPOS = {
         (3, 'Nota', '4.000 horas · nota final · modo V · Emprendimiento I')],
 }
 
-CSS = '''
-@page { size: A4; }
-.cab { display: flex; justify-content: space-between; align-items: center; }
-.cab img.uss { height: 32px; } .cab img.ell { height: 24px; }
-.tit { margin: 7px 0 2px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 17pt; color: var(--pd);
-       letter-spacing: .01em; }
-.tit span { color: var(--g); }
-.logro { font-size: 9.4pt; color: var(--mut); margin-bottom: 6px; }
-.franja { display: flex; gap: 2px; margin: 4px 0 8px; }
-.franja div { flex: 1; background: var(--soft); color: var(--mut); font-size: 6.9pt; line-height: 1.15; padding: 4px 6px 4px 13px;
-              font-family: 'Montserrat', sans-serif; font-weight: 700; min-height: 26px; display: flex; align-items: center;
-              clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%); }
-.franja div:first-child { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%); padding-left: 7px; }
-.franja div.hoy { background: var(--p); color: #fff; }
-.pasos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 8px; }
-.paso { border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px 6px; break-inside: avoid; display: flex;
-        flex-direction: column; }
-.ph { display: flex; align-items: flex-start; gap: 6px; }
-.ph .n { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--p); color: #fff; text-align: center;
-         font: 700 9pt/19px 'Montserrat', sans-serif; }
-.ph .q { margin-left: auto; flex: none; background: var(--pl); color: var(--pd); border-radius: 8px; padding: 1px 7px;
-         font-size: 6.7pt; font-weight: 600; max-width: 34%; text-align: center; line-height: 1.25; }
-.ph > div { flex: 1; min-width: 0; }
-.ph .rot { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 9.4pt; line-height: 1.15; }
-.ph .pg { font-size: 7.3pt; color: var(--mut); line-height: 1.2; }
-.ph .pg b { color: var(--pd); font-weight: 700; }
-.cuerpo { display: flex; flex-direction: column; gap: 5px; margin: 5px 0 4px; }
-.cuerpo img { width: 100%; height: auto; max-height: 40mm; object-fit: contain; object-position: top center;
-              border: 1px solid var(--line); border-radius: 4px; align-self: flex-start; }
-.campos { flex: 1; margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 12px; font-size: 6.7pt; line-height: 1.28; color: var(--ink); }
-.campos li { position: relative; padding-left: 14px; margin: 0 0 1.5px; break-inside: avoid; }
-.campos li b { font-weight: 600; color: var(--pd); }
-.campos li::before { content: attr(data-n); position: absolute; left: 0; top: .5px; width: 10.5px; height: 10.5px;
-                     border-radius: 50%; background: var(--p); color: #fff; font: 700 6pt/10.5px 'Montserrat', sans-serif;
-                     text-align: center; }
-.campos li.sin::before { content: ''; width: 4px; height: 4px; top: 3.5px; left: 3.5px; background: var(--mut); }
-.centros { margin-top: auto; border-top: 1px dashed var(--line); padding-top: 3px; font-size: 7pt; line-height: 1.35; }
-.centros div { display: flex; gap: 5px; align-items: baseline; }
-.cx { flex: none; display: inline-block; width: 84px; border-radius: 6px; padding: 0 5px; color: #fff; font-size: 6.4pt;
-      font-weight: 600; text-align: center; }
-.centros .no { color: var(--mut); }
-.ojo { margin-top: 8px; border-left: 4px solid #E0A100; background: #FFF8E8; border-radius: 7px; padding: 6px 10px 6px; }
-.ojo .t { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 8.4pt; color: #8A5A00; margin-bottom: 2px; }
-.ojo ul { margin: 0; padding-left: 14px; font-size: 7.7pt; line-height: 1.4; }
-.pasos.n2 { grid-template-columns: 1fr; }
-.pasos.n2 .cuerpo { flex-direction: row; gap: 8px; }
-.pasos.n2 .cuerpo img { width: 66%; max-height: 74mm; object-position: top left; }
-.pasos.n2 .campos { columns: 1; }
-.pasos.n3 .paso:last-child { grid-column: span 2; }
-.pasos.n3 .paso:not(:last-child) .cuerpo img { max-height: 50mm; }
-.pasos.n3 .paso:last-child .cuerpo { flex-direction: row; gap: 8px; }
-.pasos.n3 .paso:last-child .cuerpo img { width: 50%; max-height: 62mm; object-position: top left; }
-.pasos.n4 .cuerpo img { max-height: 47mm; }
-.pasos.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.pasos.n6 .cuerpo img { max-height: 38mm; }
-.pasos.n6 .campos { columns: 1; }
-.pasos.n4 .ph, .pasos.n6 .ph { flex-wrap: wrap; } .pasos.n4 .ph > div, .pasos.n6 .ph > div { flex-basis: calc(100% - 26px); }
-.pasos.n4 .ph .q, .pasos.n6 .ph .q { order: 3; margin-left: 25px; max-width: none; text-align: left; }
-.pasos.n6 .campos { font-size: 6.5pt; line-height: 1.22; }
-.pasos.n6 .paso { padding: 6px 8px 5px; }
-.fuente { margin-top: 6px; font-size: 6.7pt; color: var(--mut); }
+CSS = ESTILO + '''
+.tit { margin:0; font:700 18pt/1.15 'Montserrat',sans-serif; letter-spacing:-.025em; color:#241837; }
+.tit span { color:var(--pd); }
+.logro { font-size:10pt; color:#423851; margin:3px 0 8px; }
+.franja { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-bottom:10px; }
+.franja div { color:#514961; background:#f2f0f5; border-top:3px solid #d8d3df; padding:5px 6px;
+              font-weight:600; font-size:7.3pt; line-height:1.2; }
+.franja div.hoy { background:var(--pd); border-color:var(--lime); color:#fff; }
+.pasos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.paso { border:1px solid #d6cee2; border-radius:7px; padding:8px 9px; break-inside:avoid; display:flex;
+        flex-direction:column; }
+.ph { display:flex; align-items:flex-start; gap:7px; }
+.ph .n { flex:none; width:24px; height:24px; border-radius:5px; background:var(--pd); color:white;
+         font:700 11pt/24px 'Montserrat',sans-serif; text-align:center; }
+.ph > div { min-width:0; }
+.ph .rot { font-weight:700; font-size:10.5pt; line-height:1.2; color:#241837; }
+.ph .pg { display:block; padding:0; background:none; border:0; white-space:normal; font-size:7.8pt;
+          color:#4c445b; font-weight:500; letter-spacing:0; line-height:1.2; }
+.ph .pg b { color:var(--pd); font-weight:700; }
+.ph .q { color:#544165; font-size:7pt; font-weight:600; line-height:1.25; }
+.cuerpo { display:flex; flex-direction:column; gap:6px; margin:6px 0; }
+.cuerpo img { width:100%; height:41mm; object-fit:contain; border:1px solid #e0dde7; border-radius:3px; }
+.campos { flex:1; margin:0; padding:0; list-style:none; columns:2; column-gap:12px; font-size:7.35pt; line-height:1.3; }
+.campos li { position:relative; padding-left:15px; margin:0 0 2px; break-inside:avoid; }
+.campos li b { font-weight:600; color:#45245f; }
+.campos li::before { content:attr(data-n); position:absolute; left:0; top:.5px; width:12px; height:12px;
+                     border-radius:50%; background:var(--p); color:#fff; font:700 6.5pt/12px 'InterStatic';
+                     text-align:center; }
+.campos li.sin::before { content:''; width:4px; height:4px; top:4px; left:4px; background:var(--p); }
+.centros { margin-top:auto; border-top:1px solid var(--line); padding-top:4px; font-size:7.4pt; line-height:1.32; }
+.centros div { display:flex; gap:6px; align-items:baseline; padding:1px 0; }
+.cx { flex:none; width:87px; border-left:3px solid var(--centro); padding-left:5px;
+      color:color-mix(in srgb,var(--centro) 80%,black); font-weight:700; font-size:6.9pt; }
+.centros .no { color:#504b5e; }
+.ojo { margin-top:10px; border-left:4px solid #ce8506; background:#fff7e6; padding:8px 12px; }
+.ojo .t { font-size:8.4pt; font-weight:700; color:#754806; margin-bottom:3px; letter-spacing:.04em; }
+.ojo ul { margin:0; padding-left:14px; font-size:8pt; line-height:1.4; }
+.ojo li::marker { color:#9c6100; }
+.pasos.n2 { grid-template-columns:1fr; }
+.pasos.n2 .cuerpo, .pasos.n3 .paso:last-child .cuerpo { flex-direction:row; gap:12px; }
+.pasos.n2 .cuerpo img { width:65%; height:auto; max-height:68mm; align-self:flex-start; }
+.pasos.n2 .campos { columns:1; font-size:8.4pt; }
+.pasos.n3 .paso:last-child { grid-column:span 2; }
+.pasos.n3 .cuerpo img { height:48mm; }
+.pasos.n3 .paso:last-child .cuerpo img { width:56%; height:auto; max-height:56mm; align-self:flex-start; }
+.pasos.n3 .campos { font-size:7.9pt; }
+.pasos.n6 { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.pasos.n6 .cuerpo img { height:27mm; }
+.pasos.n6 .campos { columns:1; line-height:1.23; }
+.pasos.n6 .paso { padding:7px; }
+.pasos.n6 .cx { width:79px; font-size:6.5pt; }
+.pasos.n6 .centros { font-size:7pt; }
+.fuente { margin-top:6px; font-size:7.1pt; color:#514961; }
 '''
 
 
@@ -382,7 +413,8 @@ def construir(fase):
             rot, pg = paso['rot'], paso['pagina']
             inst, diap = paso['diapo']
             carpeta_i = next(x for x in os.listdir(DIAPOS) if x.startswith(inst + '_'))
-            img = pathlib.Path(os.path.join(DIAPOS, carpeta_i, f'{diap:03d}.webp')).as_uri()
+            diapositiva = pathlib.Path(DIAPOS, carpeta_i, f'{diap:03d}.webp')
+            img = f'<img src="{diapositiva.as_uri()}" alt="">'
             campos = [(None, x) for x in paso['campos']]
             quien = [paso['quien'] + ' · ' + paso['cuando'].lower()]
             dato = paso['dato']
@@ -392,7 +424,7 @@ def construir(fase):
             pasos, carpeta, _ = datos[fuente]
             p = pasos[por_centro[fuente]]
             cap = p['capturas'][BP.elegir(p, carpeta, 1)[0]]
-            img = pathlib.Path(BP.ruta(carpeta, cap['archivo'])).as_uri()
+            img = captura_publica(pathlib.Path(BP.ruta(carpeta, cap['archivo'])))
             # los campos que la captura marca, con el número de su cuadro (C87: orden de la pantalla)
             marcados = {q['n'] for q in cap.get('cuadros', [])}
             campos = [(n if n in marcados else None, f'{x}: {v}') for n, x, v in CAMPOS[(fuente, por_centro[fuente])]]
@@ -404,31 +436,29 @@ def construir(fase):
         filas = [(c, VAL[dato](c, prod[c])) for c in ('emprendimiento', 'computacion', 'idiomas')]
         filas = [(c, v.replace(' ✓', ' (listo)').replace('✓', '(listo)')) for c, v in filas]   # Inter no tiene ✓
         centros = ''.join(
-            f'<div><span class="cx" style="background:{COLOR[c]}">{NOMBRE[c]}</span>'
+            f'<div><span class="cx" style="--centro:{COLOR[c]}">{NOMBRE[c]}</span>'
             f'<span class="{"no" if v.startswith(("La hoja", "Sin docente", "Solo si")) else ""}">{html.escape(v)}</span></div>'
             for c, v in filas)
         tarjetas.append(
             f'<div class="paso"><div class="ph"><span class="n">{k}</span><div><div class="rot">{html.escape(rot)}</div>'
             f'<div class="pg"><b>{pg}</b>{" (" + html.escape(sig) + ")" if sig and sig.lower() != pg.lower() else ""}'
-            f'</div></div><span class="q">{html.escape(" · ".join(quien))}</span></div>'
-            f'<div class="cuerpo"><img src="{img}" alt=""><ol class="campos">'
+            f'</div><span class="q">{html.escape(" · ".join(quien))}</span></div></div>'
+            f'<div class="cuerpo">{img}<ol class="campos">'
             + ''.join(_li(n, x) for n, x in campos) +
             f'</ol></div><div class="centros">{centros}</div></div>')
-    ojo = f'<div class="ojo"><div class="t">{cfg.get("ojo_titulo", "OJO: YA PASÓ EN TEST")}</div><ul>' + ''.join(
+    ojo = f'<div class="ojo"><div class="t">{cfg.get("ojo_titulo", "PUNTOS CLAVE DE LA PRUEBA EN TEST")}</div><ul>' + ''.join(
         f'<li>{fmt(x)}</li>' for x in cfg['ojo']) + '</ul></div>'
     instructivos = sorted({m for c in citas for m in BP.re.findall(r'(?:Instructivo |· )(\d+\.\d+(?:\.\d+)?)', c)},
                           key=lambda v: [int(x) for x in v.split('.')])
     hoja = 'Producción 202721: hoja «NRC VERANO 202721 CENTROS EMPRESARIALES» del 04/12/2026 (C258).'
     if fase == '0':
-        fuente = 'Capturas: diapositivas de los instructivos de Ellucian ' + ', '.join(instructivos) + '. ' + hoja
+        fuente = 'Capturas de Ellucian · ' + ' · '.join(citas) + '. ' + hoja
     else:
-        fuente = ('El número es el del cuadro de la captura (orden de la pantalla, C87). Capturas de la prueba en TEST; valores de producción con el NRC base del centro de la captura, y los de configuración (SCH, OPLMS, VIG_11…), de la prueba. ' + hoja
-                  + ' En Ellucian: instructivos ' + ', '.join(instructivos) + '.')
-    cab = (f'<div class="cab"><img class="uss" src="{_url("img", "uss.png")}" alt="USS">'
-           f'<img class="ell" src="{_url("img", "ellucian.png")}" alt="Ellucian"></div>')
+        fuente = ('Capturas y configuración de TEST. Los números siguen los cuadros de la pantalla (C87). Valores del NRC base por centro. ' + hoja
+                  + ' Instructivos de Ellucian · ' + ', '.join(instructivos) + '.')
+    cab = cabecera('Centros Empresariales  /  Verano 2027', f'Banner  ·  Fase {num} de la prueba de punta a punta')
     cuerpo = (cab + f'<div class="tit"><span>FASE {num}</span> · {html.escape(nom.upper())}</div>'
-              f'<div class="logro">{html.escape(logro)}. Las páginas y el orden son los mismos en los tres centros; '
-              f'cambia el dato.</div><div class="franja">{franja}</div>'
+              f'<div class="logro">{html.escape(logro)}.</div><div class="franja">{franja}</div>'
               f'<div class="pasos n{len(tarjetas)}">{"".join(tarjetas)}</div>{ojo}<div class="fuente">{html.escape(fuente)}</div>')
     return cuerpo, nom
 
@@ -447,7 +477,13 @@ if __name__ == '__main__':
         render(f'afiche_fase_{a.fase}', cuerpo, CSS + f'.pasos {{ zoom: {zoom}; }}',
                f'Fase {a.fase} · {nom} · Centros Empresariales', salida,
                f'Fase {a.fase}: {nom}', 'Afiche de la prueba de punta a punta, tres centros')
-        if len(fitz.open(salida)) == 1:
-            break
+        with fitz.open(salida) as pdf:
+            if len(pdf) == 1:
+                # Reservar aire sobre la línea del pie fijo, también si crece la fuente.
+                lineas = [l for b in pdf[0].get_text('dict', flags=0)['blocks'] for l in b['lines']]
+                if max(l['bbox'][3] for l in lineas if l['bbox'][1] < 812) < 801:
+                    break
+    else:
+        raise RuntimeError('La fase no cabe en una hoja A4')
     check_pdf(salida, png_dir=a.png, dpi=130)
     print(salida)

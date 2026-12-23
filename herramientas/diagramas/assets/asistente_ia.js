@@ -2,6 +2,14 @@
    ASISTENTE IA CENTROS EMPRESARIALES USS · BASE LOCAL + GROQ
    ========================================================================== */
 (function() {
+  var docsUrl = new URL('../../../docs/', document.currentScript.src);
+  // El dominio unificado sirve Centros y herramientas, pero no reenvía /docs/.
+  if (location.hostname === 'informatica-uss.vercel.app') {
+    docsUrl = new URL('https://centros-empresariales-ellucian.vercel.app/docs/');
+    document.querySelectorAll('.guide-link, .pdf-row').forEach(function (link) {
+      link.href = new URL(link.pathname, docsUrl);
+    });
+  }
   function iniciarAsistente() {
     var fabBtn = document.getElementById('ai-fab-btn');
     var drawer = document.getElementById('ai-drawer');
@@ -24,117 +32,163 @@
 
     if (!fabBtn || !drawer) return;
 
-    // Cargar tokens y modelo guardados
-    try {
-      if (groqTokenInput) groqTokenInput.value = localStorage.getItem('ccee_groq_token') || '';
-      var savedEngine = localStorage.getItem('ccee_selected_model');
-      // Los motores anteriores se sustituyen por el único modelo probado.
-      if (engineSelect && savedEngine && !engineSelect.querySelector('option[value="' + savedEngine + '"]')) {
-        savedEngine = 'groq-qwen-38';
-        localStorage.setItem('ccee_selected_model', savedEngine);
-      }
-      if (savedEngine && engineSelect) engineSelect.value = savedEngine;
-    } catch (_) {}
-
-    function tieneToken() {
-      try { return !!(localStorage.getItem('ccee_groq_token') || '').trim(); } catch (_) { return false; }
-    }
-
-    // Sin clave de Groq el asistente está offline (solo base local), aunque el selector diga Groq.
-    function modoEnLinea() {
-      return tieneToken() && (!engineSelect || engineSelect.value !== 'local-ccee');
-    }
-
+    // El mismo panel se utiliza desde la galería y desde cada diagrama, a distinta profundidad.
+    var headerBtn = document.getElementById('assistant-open');
     var configAviso = document.getElementById('ai-config-aviso');
+    var help = configPanel.querySelector('.ai-config-help');
+    var keyField = groqTokenInput.closest('.ai-field');
+    var configurado = 'groq-qwen-38';
+    var confirmado = false;
+    var anterior;
+    drawer.inert = true;
+    drawer.setAttribute('aria-modal', 'false');
+    configPanel.inert = true;
+    configBtn.setAttribute('aria-controls', configPanel.id);
+    configBtn.setAttribute('aria-expanded', 'false');
+    configBtn.title = 'Ajustes';
+    groqTokenInput.type = 'password';
+    groqTokenInput.autocomplete = 'new-password';
+    groqTokenInput.setAttribute('aria-describedby', 'ai-config-aviso');
+    statusPill.setAttribute('role', 'status');
+    help.textContent = 'Use su clave personal solo en un equipo de confianza. Groq recibe su consulta, fragmentos de las fuentes y el contexto reciente. Evite datos reales de alumnos.';
+    configAviso.setAttribute('role', 'status');
+    var links = document.createElement('div');
+    links.className = 'ai-help-links';
+    links.innerHTML = '<a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Crear clave en Groq</a>' +
+      '<a target="_blank" rel="noopener" class="ai-guide">Guía de IA (PDF)</a>';
+    links.lastElementChild.href = new URL('capacitacion/GUÍA DE ACTIVACIÓN DEL ASISTENTE IA - CENTROS EMPRESARIALES.pdf', docsUrl);
+    keyField.appendChild(links);
+    var notice = document.createElement('div');
+    notice.className = 'ai-save-notice';
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
+    configPanel.after(notice);
+    chatBody.querySelector('.ai-msg-card p').textContent = 'Consulte un paso de Banner o elija una pregunta frecuente. Las respuestas se basan en los instructivos y las pruebas de la USS.';
 
+    function leer(nombre) {
+      try { return (localStorage.getItem(nombre) || '').trim(); } catch (_) { return ''; }
+    }
+    function modoEnLinea() {
+      return configurado !== 'local-ccee' && !!leer('ccee_groq_token');
+    }
     function actualizarBadge() {
-      if (!statusPill) return;
-      if (configAviso) configAviso.hidden = tieneToken();
-      if (!modoEnLinea()) {
-        statusPill.textContent = 'Offline';
-        statusPill.style.color = '#b98ae0';
-        statusPill.style.background = 'rgba(185, 138, 224, 0.15)';
-        statusPill.style.borderColor = 'rgba(185, 138, 224, 0.35)';
+      var remoto = modoEnLinea();
+      statusPill.textContent = remoto ? (confirmado ? 'En línea' : 'Groq') : 'Local';
+      statusPill.dataset.online = remoto && confirmado ? 'true' : 'false';
+      statusPill.title = remoto ? (confirmado ? 'Groq respondió a la consulta' : 'Clave guardada. Envíe una consulta para probarla.') : 'Solo fuentes locales';
+      fabBtn.querySelector('.ai-fab-status').title = statusPill.title;
+    }
+    function actualizarCampos(mensaje) {
+      var local = engineSelect.value === 'local-ccee';
+      var guardada = !!leer('ccee_groq_token');
+      keyField.hidden = local;
+      groqTokenInput.placeholder = guardada ? 'Clave guardada en este navegador' : 'Pegue aquí su clave personal';
+      clearKeysBtn.disabled = !guardada && !groqTokenInput.value;
+      configAviso.hidden = false;
+      configAviso.textContent = mensaje || (local
+        ? 'Verá extractos de las fuentes sin consultar a Groq.' + (guardada ? ' Restablecer elimina la clave guardada.' : '')
+        : guardada ? 'Hay una clave guardada en este navegador. Puede reemplazarla o eliminarla con Restablecer.'
+        : 'Sin clave puede consultar la base local. Para activar la IA, cree una clave en Groq y guárdela en este navegador.');
+      help.hidden = local;
+    }
+    function mostrarAjustes(abierto) {
+      configPanel.classList.toggle('open', abierto);
+      configPanel.inert = !abierto;
+      configBtn.setAttribute('aria-expanded', String(abierto));
+      if (abierto) {
+        notice.hidden = true;
+        engineSelect.value = configurado;
+        actualizarCampos();
+        configPanel.scrollTop = 0;
       } else {
-        statusPill.textContent = 'Online';
-        statusPill.style.color = '#92D050';
-        statusPill.style.background = 'rgba(146, 208, 80, 0.12)';
-        statusPill.style.borderColor = 'rgba(146, 208, 80, 0.3)';
+        groqTokenInput.value = '';
       }
     }
-
-    actualizarBadge();
-    if (engineSelect) {
-      engineSelect.addEventListener('change', function() {
-        var m = engineSelect.value;
-        try { localStorage.setItem('ccee_selected_model', m); } catch (_) {}
-        if (m !== 'local-ccee' && !tieneToken() && configPanel) configPanel.classList.add('open');
-        actualizarBadge();
-      });
+    function cargarAjustes() {
+      configurado = leer('ccee_selected_model') === 'local-ccee' ? 'local-ccee' : 'groq-qwen-38';
+      engineSelect.value = configurado;
+      confirmado = false;
+      actualizarBadge();
     }
+    cargarAjustes();
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key === 'ccee_groq_token' || e.key === 'ccee_selected_model') {
+        cargarAjustes();
+        actualizarCampos();
+      }
+    });
+    engineSelect.addEventListener('change', function () { actualizarCampos(); });
+    groqTokenInput.addEventListener('input', function () { actualizarCampos(); });
 
     function abrirDrawer() {
+      anterior = document.activeElement;
+      drawer.inert = false;
       drawer.classList.add('active');
       overlay.classList.add('active');
       drawer.setAttribute('aria-hidden', 'false');
-      actualizarBadge();
-      // Sin clave: se abre la ventana para ingresarla; mientras tanto el asistente sigue offline.
-      var pedirToken = !tieneToken() && configPanel;
-      if (pedirToken) configPanel.classList.add('open');
-      setTimeout(function() {
-        var foco = pedirToken ? groqTokenInput : promptInput;
-        if (foco) foco.focus();
-      }, 350);
+      if (headerBtn) headerBtn.setAttribute('aria-expanded', 'true');
+      var pedirToken = configurado !== 'local-ccee' && !modoEnLinea();
+      mostrarAjustes(pedirToken);
+      (pedirToken || window.innerWidth <= 640 ? configBtn : promptInput).focus({preventScroll:true});
     }
-
     function cerrarDrawer() {
+      mostrarAjustes(false);
       drawer.classList.remove('active');
       overlay.classList.remove('active');
+      drawer.inert = true;
       drawer.setAttribute('aria-hidden', 'true');
+      if (headerBtn) headerBtn.setAttribute('aria-expanded', 'false');
       detenerVoz();
+      if (anterior) anterior.focus({preventScroll:true});
     }
-
     fabBtn.addEventListener('click', abrirDrawer);
-    if (closeBtn) closeBtn.addEventListener('click', cerrarDrawer);
-    if (overlay) overlay.addEventListener('click', cerrarDrawer);
-
-    // Escape para cerrar
+    closeBtn.addEventListener('click', cerrarDrawer);
+    overlay.addEventListener('click', cerrarDrawer);
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && drawer.classList.contains('active')) {
+      if (e.key === 'Escape' && drawer.classList.contains('active') && !document.querySelector('dialog[open], .ai-pasos-visor:not([hidden])')) {
         cerrarDrawer();
       }
     });
-
-    if (configBtn && configPanel) {
-      configBtn.addEventListener('click', function() {
-        configPanel.classList.toggle('open');
-      });
+    configBtn.addEventListener('click', function() {
+      mostrarAjustes(!configPanel.classList.contains('open'));
+    });
+    function errorConfiguracion(mensaje) {
+      actualizarCampos(mensaje);
+      configPanel.scrollTop = 0;
     }
-
-    if (saveKeysBtn) {
-      saveKeysBtn.addEventListener('click', function() {
-        try {
-          var nuevoToken = (groqTokenInput.value || '').trim();
-          localStorage.setItem('ccee_groq_token', nuevoToken);
-          if (nuevoToken && engineSelect && engineSelect.value === 'local-ccee') {
-            engineSelect.value = 'groq-qwen-38';
-            localStorage.setItem('ccee_selected_model', 'groq-qwen-38');
-          }
-          if (nuevoToken && configPanel) configPanel.classList.remove('open');
-          actualizarBadge();
-        } catch (_) {}
-      });
-    }
-
-    if (clearKeysBtn) {
-      clearKeysBtn.addEventListener('click', function() {
-        try {
-          localStorage.removeItem('ccee_groq_token');
-          if (groqTokenInput) groqTokenInput.value = '';
-          actualizarBadge();
-        } catch (_) {}
-      });
-    }
+    saveKeysBtn.addEventListener('click', function() {
+      var nuevo = groqTokenInput.value.trim();
+      var motor = engineSelect.value;
+      if (motor !== 'local-ccee' && !nuevo && !leer('ccee_groq_token')) {
+        errorConfiguracion('Pegue la clave completa de Groq o elija «Solo evidencia local CCEE».');
+        groqTokenInput.focus();
+        return;
+      }
+      try {
+        if (nuevo && motor !== 'local-ccee') localStorage.setItem('ccee_groq_token', nuevo);
+        localStorage.setItem('ccee_selected_model', motor);
+      } catch (_) {
+        errorConfiguracion('No se pudo guardar. Revise los permisos de almacenamiento de este sitio.');
+        return;
+      }
+      cargarAjustes();
+      mostrarAjustes(false);
+      notice.textContent = modoEnLinea() ? 'Clave guardada. Envíe una consulta para probar la conexión.' : 'Modo local activado.';
+      notice.hidden = false;
+      promptInput.focus();
+    });
+    clearKeysBtn.addEventListener('click', function() {
+      try {
+        localStorage.removeItem('ccee_groq_token');
+      } catch (_) {
+        errorConfiguracion('No se pudo eliminar la clave. Revise el almacenamiento de este sitio.');
+        return;
+      }
+      groqTokenInput.value = '';
+      confirmado = false;
+      actualizarBadge();
+      actualizarCampos('Se borró la clave de este navegador. El asistente usa la base local.');
+    });
 
     // Auto-expandir textarea
     if (promptInput) {
@@ -1138,7 +1192,7 @@
     }
     async function resolverRemoto(engine, query, consulta, turnos) {
       origenRespuesta = 'local';
-      var token = (localStorage.getItem('ccee_groq_token') || '').trim();
+      var token = leer('ccee_groq_token');
       var fragmentos = recuperarEvidencia(consulta || query);
       ultimaEvidencia = fragmentos;
       if (!token) {
@@ -1993,6 +2047,10 @@
       var txt = (promptInput.value || '').trim();
       if (!txt) return;
 
+      // Una selección de uso local debe respetarse también antes de pulsar Guardar.
+      var usarLocal = configPanel.classList.contains('open') && engineSelect.value === 'local-ccee';
+      notice.hidden = true;
+      if (!groqTokenInput.value) mostrarAjustes(false);
       registrarMensaje('user', txt);
       promptInput.value = '';
       promptInput.style.height = 'auto';
@@ -2014,7 +2072,7 @@
       var corregido = corregirCodigos(txt);
       txt = corregido.texto;
 
-      var modelo = modoEnLinea() ? (engineSelect ? engineSelect.value : 'groq-qwen-38') : 'local-ccee';
+      var modelo = !usarLocal && modoEnLinea() ? configurado : 'local-ccee';
       var turnos = historial.slice();
       var previo = turnos[turnos.length - 1];
       var consulta = consultaConContexto(txt, previo ? previo.tema : '');
@@ -2027,6 +2085,8 @@
         res = resolverLocal(txt, consulta);
       } else {
         res = await resolverRemoto(modelo, txt, consulta, turnos);
+        confirmado = origenRespuesta === 'ia';
+        actualizarBadge();
       }
       // «tema» guarda la consulta usada (con el contexto), acotada a las últimas preguntas.
       historial.push({ pregunta: txt, tema: consulta.split(' ').slice(-40).join(' '), respuesta: res });

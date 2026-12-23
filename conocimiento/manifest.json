@@ -95,6 +95,10 @@
     "centros/computacion/datos.json",
     "centros/emprendimiento/datos.json",
     "herramientas/diagramas/plantillas.py",
+    "herramientas/diagramas/indices.py",
+    "herramientas/diagramas/assets/indice_galeria.html",
+    "herramientas/diagramas/assets/indice_galeria.css",
+    "herramientas/diagramas/assets/indice_galeria.js",
     "herramientas/diagramas/guias_operativas.py",
     "herramientas/diagramas/diapositivas_pasos.py"
    ],
@@ -132,6 +136,19 @@
    ],
    "salidas": [
     "herramientas/diagramas/assets/asistente_conocimiento.js"
+   ],
+   "adr": "ADR-021"
+  },
+  {
+   "id": "guia-asistente-ia",
+   "comando": "python3 .claude/skills/documentos-uss/fuentes/build_guia_ia.py",
+   "entradas": [
+    ".claude/skills/documentos-uss/fuentes/build_guia_ia.py",
+    ".claude/skills/documentos-uss/scripts/pdf/ficha.py",
+    "docs/fuentes/guia-asistente/ajustes.png"
+   ],
+   "salidas": [
+    "docs/capacitacion/GUÍA DE ACTIVACIÓN DEL ASISTENTE IA - CENTROS EMPRESARIALES.pdf"
    ],
    "adr": "ADR-021"
   },

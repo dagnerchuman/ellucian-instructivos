@@ -185,13 +185,20 @@ def ficha_centro(c):
 def galeria(ids):
     def tarjeta(numero, titulo, cap, base, centro_id):
         b = html.escape(rel(base, CENTROS))
-        cap_badge = f'<span class="cap">{html.escape(cap)}</span>' if cap else ""
+        # Los títulos de Capacidad 1 ya llevan esa referencia en la ficha.
+        etiqueta = titulo.removeprefix("Capacidad 1 · ") if cap.startswith("Capacidad 1 ") else titulo
+        if base.parent.name == "07-ligas-teorico-y-club":
+            etiqueta = "Prueba histórica en TEST · " + etiqueta  # C256, ADR-027
         return (
             f'<article class="card" data-center="{html.escape(centro_id)}" data-title="{html.escape(titulo.lower())}" data-cap="{html.escape(cap.lower())}" data-num="{numero}">'
-            f'<a class="thumb" href="{b}.html" title="Abrir diagrama interactivo"><img loading="lazy" data-src="{b}.svg" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 10\'%3E%3C/svg%3E" alt="{html.escape(titulo)}"></a>'
-            f'<div class="meta"><span class="num">{numero}</span>{cap_badge}<a href="{b}.html" class="title-link">{html.escape(titulo)}</a></div>'
-            f'<div class="files"><a href="{b}.html" class="file-btn primary">HTML interactivo</a><a href="{b}-claro.png" class="file-btn">PNG claro</a>'
-            f'<a href="{b}-oscuro.png" class="file-btn">PNG oscuro</a><a href="{b}.svg" class="file-btn">SVG</a></div></article>')
+            f'<a class="card-link" href="{b}.html"><div class="meta"><div class="cap">'
+            f'<span class="num">{numero:02}</span>{html.escape(cap)}</div><strong>{html.escape(etiqueta)}</strong></div>'
+            f'<div class="thumb"><img loading="lazy" decoding="async" src="{b}.svg" alt=""></div>'
+            f'<span class="card-open">Abrir diagrama<i class="icon arrow"></i></span></a>'
+            f'<div class="files" role="group" aria-label="Imágenes de {html.escape(titulo)}">'
+            f'<a href="{b}-claro.png" title="Ver PNG en tema claro">PNG claro</a>'
+            f'<a href="{b}-oscuro.png" title="Ver PNG en tema oscuro">PNG oscuro</a>'
+            f'<a href="{b}.svg" title="Ver imagen vectorial">SVG</a></div></article>')
 
     def tarjetas(carpeta, centro_id):
         bloques = []
@@ -208,7 +215,7 @@ def galeria(ids):
 
     secciones = [
         f'<section class="center-section" id="sec-comun" data-center="comun" style="--c:#5C2193">'
-        f'<div class="sec-header"><h2>Los tres centros</h2><span class="sec-badge">Transversal</span></div>'
+        f'<div class="sec-header"><h2>Los tres centros</h2><span class="sec-badge">Uso común</span></div>'
         f'{tarjetas(CENTROS / "comun", "comun")}</section>'
     ]
     for i in ids:
@@ -216,7 +223,7 @@ def galeria(ids):
         secciones.append(
             f'<section class="center-section" id="sec-{i}" data-center="{i}" style="--c:{c.d["color"]}">'
             f'<div class="sec-header"><div><h2>{html.escape(c.nombre)}</h2>'
-            f'<p class="sub">{html.escape(c.subtitulo())} · <a href="{i}/README.md">ficha técnica</a></p></div>'
+            f'<p class="sub">{html.escape(c.subtitulo().split(" · Elaborado por:")[0])} · <a href="{i}/README.md">ficha técnica</a></p></div>'
             f'<span class="sec-badge">{c.nivel} · {c.materia or "General"}</span></div>'
             f'{tarjetas(CENTROS / i, i)}</section>'
         )
@@ -224,6 +231,22 @@ def galeria(ids):
     autor = html.escape(Centro(ids[0]).autor)
     test = Centro(ids[0]).comun["ambiente_test"]
     url_test = html.escape(test if test.startswith("http") else "https://" + test)
+    def enlace_afiche(nombre, titulo):
+        return (
+            f'<a class="pdf-row" href="../docs/afiches/{html.escape(nombre)}.pdf" target="_blank" rel="noopener">'
+            f'<i class="icon pdf"></i><span>{html.escape(titulo)}</span><i class="icon external"></i></a>'
+        )
+
+    glosarios = "".join(
+        enlace_afiche(f"TÉRMINOS DE BANNER - AFICHE PARA ESTUDIAR - {tipo.upper()}", tipo)
+        for tipo in ("Centros Empresariales", "General")
+    )
+    fases = ("Antes del NRC", "Abrir y preparar el NRC", "Evaluación y asistencia",
+             "Alumno y matrícula", "Clases", "Cierre")
+    afiches_fases = "".join(
+        enlace_afiche(f"FASE {i} - {nombre.upper()} - AFICHE - CENTROS EMPRESARIALES", f"Fase {i} · {nombre}")
+        for i, nombre in enumerate(fases)
+    )
     pagina = (
         TEMPLATE_GALERIA
         # El asistente (asistente_ia.css y .js) se carga como archivo desde la plantilla, igual que en los
@@ -233,6 +256,8 @@ def galeria(ids):
         .replace("<!--__KNOWLEDGE_SCRIPT__-->", SCRIPT_CONOCIMIENTO_AI)
         .replace("{autor}", autor)
         .replace("{url_test}", url_test)
+        .replace("{glosarios}", glosarios)
+        .replace("{afiches_fases}", afiches_fases)
         .replace("{secciones}", "\n".join(secciones))
         .replace("{asistente_ia_html}", HTML_AI)
     )

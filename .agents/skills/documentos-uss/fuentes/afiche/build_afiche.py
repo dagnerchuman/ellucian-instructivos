@@ -13,7 +13,8 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, '..', '..', 'scripts', 'pdf'))
-from common import AUTHOR, _url, check_pdf, fmt, render, table  # noqa: E402
+from ficha import cabecera, ESTILO
+from common import check_pdf, fmt, render, table  # noqa: E402
 
 # Marcas de centro: fmt() escapa el HTML, así que van como marcas y se cambian por etiquetas después.
 I, C, E = '[[i]]', '[[c]]', '[[e]]'
@@ -40,23 +41,21 @@ FLUJO = [
 # (fase, [(término, significado corto, definición)]). La definición pasa por fmt(): resalta códigos y **negrita**.
 TERMINOS = [
     (0, [
-        ('Periodo', 'STVTERM', 'Año + **5** (Centros) + secuencia: 1 verano, 4 semestre I, 6 semestre II. '
-         'Ej.: **202656** = 2026-II de SEUSS.'),
-        ('Parte de periodo', 'STVPTRM', 'Tramo con fechas y semanas: ' + f'{I} I01–I12 {C} X01–X07 {E} P01–P06'),
+        ('Periodo', 'STVTERM', 'Desde 2027, año + **2** + secuencia. Verano **202721** (C238). En TEST 2026 se usó 5.'),
+        ('Parte de periodo', 'STVPTRM', 'Ejemplos de TEST 2026 · ' + f'{I} I01–I12 {C} X01–X07 {E} P01–P06'),
         ('SOATERM', 'Control de periodo', 'Abre el periodo y sus partes: fechas, acceso docente y controles '
          '(**Fatal** impide matricular).'),
     ]),
     (1, [
         ('NRC', 'Número de Referencia de Curso', 'Curso programado en una parte, con horario, cupo y docente. '
          'No se dice «sección» ni «grupo».'),
-        ('SSASECT', 'Programar NRC', 'Crea y edita el NRC. Materia: '
+        ('SSASECT', 'Programar NRC', 'Programa el NRC. Materias de TEST 2026 · '
          f'{I} ESEP {C} ESEC {E} ESGE'),
         ('Cupo', 'máximo del NRC', 'Máximo de alumnos del NRC, en SSASECT. No se dice «vacante» ni «capacidad».'),
         ('Lugares reservados', 'reserva', 'Parte del cupo del NRC apartada para un programa o criterio (SSASECT).'),
         ('Sobrepaso', 'permiso', 'Permiso para pasar un control: cruce de horario (SSASECT) o error de '
          'matrícula (permisos en SFAROVR y SFASRPO).'),
-        ('Liga', 'NRC unidos', 'Dos NRC del mismo curso que se matriculan juntos (SSADETL). Solo en Idiomas: '
-         'teórico + club.'),
+        ('Liga', 'NRC unidos', 'Une dos NRC para matricularlos juntos (SSADETL). **Inglés se programa sin liga** (C256).'),
     ]),
     (2, [
         ('SIAINST', 'Datos del docente', 'Registra al docente en el periodo: estatus, contrato (**ES** especialista, '
@@ -67,7 +66,7 @@ TERMINOS = [
          'la aprueba con resolución.'),
     ]),
     (3, [
-        ('ID', 'código de la persona', 'Código único de cada persona en Banner. Ej.: **S00581081**.'),
+        ('ID', 'código de la persona', 'Código único que identifica a cada persona en Banner.'),
         ('GOAMTCH', 'Buscar persona', 'Busca a la persona para no duplicarla y, si no existe, la crea (aún es **persona**).'),
         ('SAAQUIK', 'Admisión rápida', 'Admite a la persona en el programa del centro: desde ahí es **alumno**.'),
         ('Programa', 'plan del centro', f'Programa del alumno: {I} IMEMI03 {C} CMEMC38 {E} MMEMM01'),
@@ -105,7 +104,7 @@ TERMINOS = [
 
 # Versión general: las filas que llevan datos de los centros se cambian por una definición sin centro.
 GENERAL = {
-    'Periodo': 'Código del periodo académico: año + nivel + secuencia. Ej.: **202656**.',
+    'Periodo': 'Identifica un tramo del año académico. Su código combina año, nivel y secuencia.',
     'Parte de periodo': 'Tramo del periodo con sus fechas y semanas; cada NRC pertenece a una parte.',
     'SSASECT': 'Crea y edita el NRC: materia, curso, horario, cupo y docente.',
     'Liga': 'Dos NRC del mismo curso que se matriculan juntos (SSADETL), por ejemplo teoría y práctica.',
@@ -123,49 +122,35 @@ GENERAL = {
 DIGA = [('participante', 'alumno'), ('sección o grupo', 'NRC'), ('inscripción', 'matrícula'),
         ('vacante', 'cupo'), ('cierre de actas', 'pase a historia')]
 
-CSS = '''
-@page { size: A4; }
-.cover .logos img:first-child { height: 28px; }
-.cover .logos img:last-child { height: 18px; }
-.cover .logos { margin-bottom: 5px; }
-.band { padding: 11px 18px 13px; }
-.band { padding: 8px 16px 10px; }
-.band h1 { font-size: 15.5pt; margin: 2px 0 1px; }
-.band .sub { font-size: 8.4pt; }
-.band .firma { font-size: 7.2pt; margin-top: 4px; color: #E9DCF5; }
-.band .firma b { color: #fff; }
-.flujo { display: flex; gap: 2px; margin: 8px 0 6px; }
-.paso { flex: 1; position: relative; display: flex; align-items: center; background: var(--pl); color: var(--pd);
-        padding: 4px 8px 4px 14px; min-height: 27px;
-        clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%); }
-.paso:first-child { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
-                    padding-left: 7px; }
-.paso:nth-child(odd) { background: #E9DAF6; }
-.paso .n { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--p); color: #fff;
-           font: 700 7.4pt/15px 'Montserrat', sans-serif; text-align: center; margin-right: 4px; }
-.paso .t { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 7.4pt; line-height: 1.15; }
-.paso .q { display: block; font-size: 6.4pt; color: var(--mut); margin-top: 2px; }
-table.afiche { font-size: 7.7pt; line-height: 1.28; }
-table.afiche td { padding: 2.1px 6px; vertical-align: middle; }
-table.afiche th { padding: 3.5px 6px; font-size: 7.4pt; }
-table.afiche tr.grp td { padding: 2.6px 6px; font-size: 7pt; text-align: left; }
-table.afiche td:nth-child(2) b { font-size: 7.9pt; }
-.tm { color: var(--mut); font-size: 6.9pt; }
-.cx { display: inline-block; border-radius: 7px; padding: 0 5px; margin: 0 2px 0 3px; color: #fff; font-size: 6.5pt;
-      font-weight: 600; line-height: 1.45; }
-.par { white-space: nowrap; }
-.cx.i { background: #7030A0; } .cx.c { background: #0E8A5F; } .cx.e { background: #C2501C; }
-.diga { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; padding: 6px 9px;
-        border-left: 4px solid var(--g); background: var(--gl); border-radius: 7px; font-size: 7.4pt; }
-.diga .tit { font-weight: 700; color: var(--gd); text-transform: uppercase; letter-spacing: .05em; font-size: 6.9pt; }
-.diga s { color: #A11D1D; text-decoration: line-through; }
-.diga b { color: var(--gd); }
+CSS = ESTILO + '''
+.cabecera-uss { margin-bottom:7px; }
+.titulo { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 7px; }
+.titulo h1 { font:700 17pt/1.1 'Montserrat'; color:#271b37; letter-spacing:-.025em; margin:0; }
+.titulo span { font-size:8.4pt; color:var(--pd); font-weight:600; }
+table.afiche { font-size:8pt; line-height:1.23; border-radius:5px; border-color:#d7cfdf; }
+table.afiche td { padding:1.85px 6px; vertical-align:middle; }
+table.afiche th { padding:4px 6px; font-size:7.8pt; background:#302340; }
+table.afiche tr.grp td { padding:3px 6px; font-size:7.4pt; background:#eee8f6; color:#4d206f;
+                         border-color:#ddd2ed; letter-spacing:.035em; }
+table.afiche tr:not(.grp) td:first-child { color:#6a6275; font-size:7.5pt; text-align:center !important; }
+table.afiche td:nth-child(2) b { font-size:8.2pt; font-weight:700; color:#271b37; }
+table.afiche tbody tr:nth-child(even):not(.grp) td { background:#faf9fb; }
+.tm { color:#544c60; font-size:7.1pt; }
+.cx { display:inline-block; border-radius:3px; padding:0 4px; margin:0 1px 0 2px;
+      font-size:6.9pt; font-weight:700; line-height:1.4; }
+.par { white-space:nowrap; }
+.cx.i { background:#f2e9f9; color:#5c2193; }
+.cx.c { background:#e0f4ed; color:#095e42; }
+.cx.e { background:#fef0df; color:#913c12; }
+.diga { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px;
+        margin-top:7px; padding:7px 9px; border-left:4px solid var(--g); background:var(--gl); font-size:7.5pt; }
+.diga .tit { font-weight:700; color:var(--gd); text-transform:uppercase; letter-spacing:.05em; font-size:7.1pt; }
+.diga s { color:#764646; text-decoration:line-through; }
+.diga b { color:var(--gd); }
 '''
 
 
 def construir(general=False):
-    flujo = ''.join(f'<div class="paso"><span class="n">{k}</span><span class="t">{t}</span></div>'
-                    for k, (t, _) in enumerate(FLUJO, start=1))
     filas, n = [], 0
     for fase, terminos in TERMINOS:
         nombre, quien = FLUJO[fase]
@@ -176,13 +161,13 @@ def construir(general=False):
                 corto = {'plan del centro': 'plan académico'}.get(corto, corto)
             n += 1
             filas.append([str(n), f'<b>{termino}</b> <span class="tm">({corto})</span>', con_centros(definicion)])
-    tabla = table([('#', 4), ('Término', 25), ('Qué significa', 71)], filas, 'afiche left')
+    tabla = table([('N.º', 5), ('Término', 25), ('Qué significa', 70)], filas, 'afiche left')
     diga = '<div class="diga"><span class="tit">Diga así</span>' + ''.join(
         f'<span><s>{mal}</s> › <b>{bien}</b></span>' for mal, bien in DIGA) + '</div>'
-    # Sin banda morada (pedido del usuario, 26/10): solo los logos; el autor va en el pie.
-    cab = (f'<header class="cover"><div class="logos"><img src="{_url("img", "uss.png")}" alt="USS">'
-           f'<img src="{_url("img", "ellucian.png")}" alt="Ellucian"></div></header>')
-    return cab + f'<div class="flujo">{flujo}</div>' + tabla + diga, n
+    cab = cabecera('Guía general' if general else 'Centros Empresariales', 'Banner  ·  Glosario de consulta')
+    titulo = (f'<div class="titulo"><h1>Términos de Banner</h1>'
+              f'<span>{n} términos  ·  {len(FLUJO)} etapas del proceso académico</span></div>')
+    return cab + titulo + tabla + diga, n
 
 
 if __name__ == '__main__':
@@ -192,4 +177,6 @@ if __name__ == '__main__':
     pie = 'Términos de Banner · General' if general else 'Términos de Banner · Centros Empresariales'
     titulo = 'Términos de Banner en el flujo académico' if general else 'Términos de Banner en el flujo de Centros Empresariales'
     render('afiche_terminos', cuerpo, CSS, pie, salida, titulo, f'Afiche de estudio: {n} términos en orden del flujo')
-    check_pdf(salida, png_dir=os.path.join(os.path.dirname(os.path.abspath(salida)), 'png_afiche'), dpi=110)
+    paginas, _ = check_pdf(salida)
+    if paginas and paginas != 1:
+        raise RuntimeError('El glosario debe caber en una hoja A4')

@@ -41,11 +41,34 @@ const footer = `<style>${face(400, 'InterStatic-Regular.ttf')}${face(700, 'Inter
   const page = await browser.newPage();
   await page.goto('file://' + path.resolve(htmlFile), { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  // Sustituir los píxeles antes de imprimir. Una capa superpuesta dejaría la imagen original en el PDF.
+  await page.locator('img[data-reservas]').evaluateAll(async imagenes => {
+    for (const img of imagenes) {
+      await img.decode();
+      if (img.naturalWidth !== 800 || img.naturalHeight !== Number(img.dataset.alto)) {
+        throw new Error('Cambió el tamaño de una captura. Revise las zonas reservadas del afiche.');
+      }
+      const lienzo = document.createElement('canvas');
+      lienzo.width = img.naturalWidth;
+      lienzo.height = img.naturalHeight;
+      const ctx = lienzo.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = '#d2d7e1';
+      for (const zona of JSON.parse(img.dataset.reservas)) ctx.fillRect(...zona);
+      img.src = lienzo.toDataURL();
+      await img.decode();
+    }
+  });
+  // Las fichas A4 incluyen su propio pie en el margen, con la misma fuente que el cuerpo.
+  const piePropio = await page.locator('footer.pie-uss').count() > 0;
   const fmt = size === 'A3-horizontal' ? { format: 'A3', landscape: true } : { format: 'A4' };
   await page.pdf({
     path: pdfFile, ...fmt, printBackground: true,
     margin: { top: '12mm', bottom: '15mm', left: '13mm', right: '13mm' },
-    displayHeaderFooter: true, headerTemplate: '<div></div>', footerTemplate: footer,
+    displayHeaderFooter: !piePropio, headerTemplate: '<div></div>', footerTemplate: footer,
   });
   await browser.close();
-})();
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
